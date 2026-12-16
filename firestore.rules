@@ -1,0 +1,106 @@
+rules_version = '2';
+
+// TripMate · Firestore Security Rules
+// Từ chối mặc định. Chỉ chủ sở hữu (request.auth.uid == {uid}) truy cập dữ liệu
+// của mình. Chuyến đã lưu trữ (archived) không đọc/ghi được, kể cả dữ liệu con.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function tripPath(uid, t) {
+      return /databases/$(db)/documents/users/$(uid)/trips/$(t);
+    }
+
+    function tripActive(uid, t) {
+      return exists(tripPath(uid, t)) && get(tripPath(uid, t)).data.status == 'active';
+    }
+
+    function isDate(s) {
+      return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isTime(s) {
+      return s is string && s.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    function strLen(s, min, max) {
+      return s is string && s.size() >= min && s.size() <= max;
+    }
+
+    // createdAt cố định khi tạo, giữ nguyên khi sửa; updatedAt là thời điểm máy chủ.
+    function timestampsOk() {
+      return request.resource.data.updatedAt == request.time
+        && (resource == null
+              ? request.resource.data.createdAt == request.time
+              : request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    function validTrip(d) {
+      return d.keys().hasOnly(['title', 'destination', 'startDate', 'endDate',
+                               'travelerCount', 'budgetVnd', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['title', 'destination', 'startDate', 'endDate',
+                            'travelerCount', 'budgetVnd', 'status', 'createdAt', 'updatedAt'])
+        && strLen(d.title, 1, 100)
+        && strLen(d.destination, 1, 100)
+        && isDate(d.startDate) && isDate(d.endDate) && d.startDate <= d.endDate
+        && d.travelerCount is int && d.travelerCount >= 1
+        && d.budgetVnd is int && d.budgetVnd >= 0 && d.budgetVnd <= 100000000000
+        && d.status in ['active', 'archived'];
+    }
+
+    match /users/{uid}/trips/{t} {
+      allow read: if isOwner(uid) && resource.data.status == 'active';
+      allow create: if isOwner(uid)
+        && validTrip(request.resource.data)
+        && request.resource.data.status == 'active'
+        && timestampsOk();
+      // Chỉ sửa chuyến active; chỉ được chuyển active → active hoặc active → archived.
+      allow update: if isOwner(uid)
+        && resource.data.status == 'active'
+        && validTrip(request.resource.data)
+        && timestampsOk();
+      // Không xóa vật lý từ app (xóa vĩnh viễn là tác vụ quản trị riêng).
+      allow delete: if false;
+
+      match /activities/{id} {
+        function validActivity(d) {
+          let tr = get(tripPath(uid, t)).data;
+          return d.keys().hasOnly(['date', 'startTime', 'title', 'locationText', 'note',
+                                   'isDone', 'createdAt', 'updatedAt'])
+            && d.keys().hasAll(['date', 'startTime', 'title', 'locationText', 'note',
+                                'isDone', 'createdAt', 'updatedAt'])
+            && strLen(d.title, 1, 100)
+            && strLen(d.locationText, 0, 150)
+            && strLen(d.note, 0, 500)
+            && d.isDone is bool
+            && isDate(d.date) && isTime(d.startTime)
+            && d.date >= tr.startDate && d.date <= tr.endDate;
+        }
+        allow read, delete: if isOwner(uid) && tripActive(uid, t);
+        allow create, update: if isOwner(uid) && tripActive(uid, t)
+          && validActivity(request.resource.data)
+          && timestampsOk();
+      }
+
+      match /expenses/{id} {
+        function validExpense(d) {
+          return d.keys().hasOnly(['spentDate', 'title', 'category', 'amountVnd',
+                                   'createdAt', 'updatedAt'])
+            && d.keys().hasAll(['spentDate', 'title', 'category', 'amountVnd',
+                                'createdAt', 'updatedAt'])
+            && strLen(d.title, 1, 100)
+            && d.category in ['an_uong', 'di_chuyen', 'luu_tru', 'tham_quan', 'khac']
+            && isDate(d.spentDate)
+            && d.amountVnd is int && d.amountVnd > 0 && d.amountVnd <= 1000000000;
+        }
+        allow read, delete: if isOwner(uid) && tripActive(uid, t);
+        allow create, update: if isOwner(uid) && tripActive(uid, t)
+          && validExpense(request.resource.data)
+          && timestampsOk();
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+/** Đọc an toàn từ dữ liệu Firestore (dữ liệu có thể thiếu trường). */
+export const str = (v: unknown, fallback = ''): string =>
+  typeof v === 'string' ? v : fallback;
+export const int = (v: unknown, fallback = 0): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.trunc(v) : fallback;
+export const bool = (v: unknown): boolean => v === true;
