@@ -11,6 +11,7 @@ export type TripTabParamList = {
   Overview: { tripId: string }; // M05
   Schedule: { tripId: string; date?: string }; // M06
   Expenses: { tripId: string }; // M08
+  Packing: { tripId: string }; // Checklist đồ cần mang
 };
 
 export type TripStackParamList = {
@@ -25,8 +26,16 @@ export type TripStackParamList = {
     screen?: 'Schedule';
     params?: TripTabParamList['Schedule'];
   };
-  ActivityForm: { tripId: string; activityId?: string; date: string }; // M07
+  ActivityForm: {
+    tripId: string;
+    activityId?: string;
+    date: string;
+    /** Điền sẵn khi thêm từ gợi ý AI. */
+    prefill?: { title: string; locationText: string; startTime: string; note: string };
+  }; // M07
+  PlaceSuggestions: { tripId: string; date?: string }; // AI gợi ý địa điểm
   ExpenseForm: { tripId: string; expenseId?: string }; // M09
+  Settlement: { tripId: string }; // Chia tiền nhóm
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> =

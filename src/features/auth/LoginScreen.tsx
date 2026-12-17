@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { FormScreen } from '../../components/FormScreen';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TextField } from '../../components/TextField';
 import { Button } from '../../components/Button';
 import { StatusBanner } from '../../components/StatusBanner';
 import { validateLogin } from '../../lib/validation';
 import type { AuthScreenProps } from '../../navigation/types';
-import { colors, fontSize, spacing } from '../../theme';
+import { colors, fontSize, spacing, touchTarget } from '../../theme';
+import { AuthScreenLayout } from './AuthScreenLayout';
 import { signIn } from './authRepository';
 
 /** M01 · Đăng nhập. Thành công thì RootNavigator tự chuyển sang M03. */
@@ -34,11 +34,7 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
   };
 
   return (
-    <FormScreen>
-      <View style={styles.hero}>
-        <Text style={styles.brand}>TripMate</Text>
-        <Text style={styles.tagline}>Lịch theo ngày và chi phí cho chuyến đi tự túc</Text>
-      </View>
+    <AuthScreenLayout heading="Chào mừng trở lại!" subheading="Đăng nhập để xem các chuyến đi của bạn.">
       <TextField
         label="Email"
         value={email}
@@ -46,6 +42,7 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
+        placeholder="ban@vidu.com"
         error={errors.email}
         testID="login-email"
       />
@@ -59,17 +56,24 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
         testID="login-password"
       />
       {formError ? <StatusBanner kind="error" message={formError} /> : null}
-      <View style={styles.actions}>
-        <Button label="Đăng nhập" onPress={onSubmit} loading={submitting} testID="login-submit" />
-        <Button label="Tạo tài khoản" variant="text" onPress={() => navigation.navigate('Register')} />
+      <Button label="Đăng nhập" onPress={onSubmit} loading={submitting} testID="login-submit" />
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Chưa có tài khoản?</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Tạo tài khoản"
+          onPress={() => navigation.navigate('Register')}
+          style={styles.link}>
+          <Text style={styles.linkText}>Tạo tài khoản</Text>
+        </Pressable>
       </View>
-    </FormScreen>
+    </AuthScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { marginVertical: spacing.lg, gap: spacing.sm },
-  brand: { fontSize: fontSize.title, fontWeight: '700', color: colors.primary },
-  tagline: { fontSize: fontSize.body, color: colors.text },
-  actions: { gap: spacing.sm },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm },
+  footerText: { fontSize: fontSize.small, color: colors.textMuted },
+  link: { minHeight: touchTarget, justifyContent: 'center' },
+  linkText: { fontSize: fontSize.small, color: colors.primary, fontWeight: '700' },
 });

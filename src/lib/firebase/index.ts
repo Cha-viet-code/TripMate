@@ -33,8 +33,13 @@ export const expensesCol = (uid: string, tripId: string) =>
 export const expenseDoc = (uid: string, tripId: string, id: string) =>
   doc(db, 'users', uid, 'trips', tripId, 'expenses', id);
 
+export const packingCol = (uid: string, tripId: string) =>
+  collection(db, 'users', uid, 'trips', tripId, 'packing');
+export const packingDoc = (uid: string, tripId: string, id: string) =>
+  doc(db, 'users', uid, 'trips', tripId, 'packing', id);
+
 /** Sinh id tài liệu mới phía client (giữ id khi gửi lại sau lỗi). */
-export const newId = (uid: string, tripId?: string, kind?: 'activities' | 'expenses') =>
+export const newId = (uid: string, tripId?: string, kind?: 'activities' | 'expenses' | 'packing') =>
   tripId && kind
     ? doc(collection(db, 'users', uid, 'trips', tripId, kind)).id
     : doc(tripsCol(uid)).id;

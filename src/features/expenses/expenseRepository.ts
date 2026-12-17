@@ -8,7 +8,7 @@ import {
 import type { DocumentData } from '@react-native-firebase/firestore';
 import { expenseDoc, expensesCol, newId } from '../../lib/firebase';
 import type { OnData, OnError } from '../../lib/firebase/listen';
-import { int, str } from '../../lib/firebase/snapshot';
+import { int, str, strList } from '../../lib/firebase/snapshot';
 import { runWrite } from '../../lib/firebase/write';
 import { toFailure } from '../../lib/errors';
 import {
@@ -30,6 +30,8 @@ function toExpense(id: string, d: DocumentData, pending: boolean): Expense {
     title: str(d.title),
     category: toCategory(d.category),
     amountVnd: int(d.amountVnd),
+    paidBy: str(d.paidBy),
+    splitAmong: strList(d.splitAmong),
     pending,
   };
 }

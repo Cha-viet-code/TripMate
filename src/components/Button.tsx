@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, spacing, touchTarget } from '../theme';
+import { colors, fontSize, radius, size, spacing } from '../theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'text';
 
@@ -10,10 +10,19 @@ interface Props {
   variant?: Variant;
   disabled?: boolean;
   loading?: boolean;
+  /** Chia đều bề ngang khi đặt nhiều nút trên một hàng. */
+  flex?: boolean;
   testID?: string;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled, loading, testID }: Props) {
+const LABEL_COLOR: Record<Variant, string> = {
+  primary: colors.onPrimary,
+  secondary: colors.primary,
+  danger: colors.danger,
+  text: colors.primary,
+};
+
+export function Button({ label, onPress, variant = 'primary', disabled, loading, flex, testID }: Props) {
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -26,13 +35,14 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
       style={({ pressed }) => [
         styles.base,
         styles[variant],
+        flex && styles.flex,
         pressed && styles.pressed,
         isDisabled && styles.disabled,
       ]}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator color={LABEL_COLOR[variant]} />
       ) : (
-        <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+        <Text style={[styles.label, { color: LABEL_COLOR[variant] }]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -40,24 +50,18 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: touchTarget,
+    minHeight: size.input,
     paddingHorizontal: spacing.md,
-    borderRadius: spacing.sm,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary },
-  danger: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.danger },
-  text: { backgroundColor: 'transparent' },
-  pressed: { opacity: 0.8 },
+  secondary: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primaryContainer },
+  danger: { backgroundColor: colors.dangerSurface },
+  text: { backgroundColor: 'transparent', minHeight: 48 },
+  flex: { flex: 1 },
+  pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
-  label: { fontSize: fontSize.body, fontWeight: '600' },
-});
-
-const labelStyles = StyleSheet.create({
-  primary: { color: colors.onPrimary },
-  secondary: { color: colors.primary },
-  danger: { color: colors.danger },
-  text: { color: colors.primary },
+  label: { fontSize: fontSize.body, fontWeight: '700' },
 });

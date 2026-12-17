@@ -66,6 +66,7 @@ async function seedA(uid) {
   b.set(t('danang2026'), trip({
     title: 'Đà Nẵng 2026', destination: 'Đà Nẵng',
     startDate: '2026-10-10', endDate: '2026-10-13', budgetVnd: 6000000,
+    members: ['An', 'Bình'],
   }));
   // Chuyến thứ hai cho T07.
   b.set(t('dalat2026'), trip({
@@ -85,9 +86,15 @@ async function seedA(uid) {
   const exp = (id, o) => c.set(doc(db, 'users', uid, 'trips', 'danang2026', 'expenses', id), {
     spentDate: '2026-10-10', ...o, ...stamps(),
   });
-  exp('exp-an-sang', { title: 'Ăn sáng', category: 'an_uong', amountVnd: 120000 });
-  exp('exp-khach-san', { title: 'Khách sạn', category: 'luu_tru', amountVnd: 1200000 });
+  exp('exp-an-sang', { title: 'Ăn sáng', category: 'an_uong', amountVnd: 120000, paidBy: 'Bình' });
+  exp('exp-khach-san', { title: 'Khách sạn', category: 'luu_tru', amountVnd: 1200000, paidBy: 'An' });
   exp('exp-di-chuyen', { title: 'Di chuyển', category: 'di_chuyen', amountVnd: 80000 });
+  const pack = (id, o) => c.set(doc(db, 'users', uid, 'trips', 'danang2026', 'packing', id), {
+    isPacked: false, ...o, ...stamps(),
+  });
+  pack('pack-cccd', { title: 'CCCD / hộ chiếu', group: 'giay_to', isPacked: true });
+  pack('pack-do-boi', { title: 'Đồ bơi', group: 'quan_ao' });
+  pack('pack-kem', { title: 'Kem chống nắng', group: 'suc_khoe' });
   await c.commit();
 }
 

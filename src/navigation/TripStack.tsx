@@ -5,6 +5,8 @@ import { TripFormScreen } from '../features/trips/TripFormScreen';
 import { TripDetailScreen } from '../features/trips/TripDetailScreen';
 import { ActivityFormScreen } from '../features/itinerary/ActivityFormScreen';
 import { ExpenseFormScreen } from '../features/expenses/ExpenseFormScreen';
+import { SettlementScreen } from '../features/expenses/SettlementScreen';
+import { PlaceSuggestionsScreen } from '../features/ai/PlaceSuggestionsScreen';
 import type { TripStackParamList } from './types';
 import { stackScreenOptions } from './options';
 
@@ -30,6 +32,8 @@ export function TripStack() {
         component={ExpenseFormScreen}
         options={({ route }) => ({ title: route.params.expenseId ? 'Sửa khoản chi' : 'Thêm khoản chi' })}
       />
+      <Stack.Screen name="PlaceSuggestions" component={PlaceSuggestionsScreen} options={{ title: 'AI gợi ý địa điểm' }} />
+      <Stack.Screen name="Settlement" component={SettlementScreen} options={{ title: 'Chia tiền nhóm' }} />
     </Stack.Navigator>
   );
 }

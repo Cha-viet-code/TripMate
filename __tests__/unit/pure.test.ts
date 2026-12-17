@@ -1,4 +1,17 @@
-import { enumerateDates, isIsoDate, isTime, parseDisplayDate, todayInVietnam } from '../../src/lib/dates';
+import {
+  addDays,
+  enumerateDates,
+  isIsoDate,
+  isoFromLocalDate,
+  isTime,
+  localDateFromIso,
+  localDateFromTime,
+  parseDisplayDate,
+  timeFromLocalDate,
+  todayInVietnam,
+  weekdayShort,
+} from '../../src/lib/dates';
+import { shortVnd } from '../../src/lib/presets';
 import { sortActivities, activitiesOutsideRange } from '../../src/lib/activities';
 import { dayProgress } from '../../src/lib/progress';
 import { balance, parseIntegerInput, totalSpent } from '../../src/lib/money';
@@ -124,5 +137,40 @@ describe('Hàm hỗ trợ ngày giờ và số', () => {
     expect(parseIntegerInput('12a')).toBeNull();
     expect(parseIntegerInput('')).toBeNull();
     expect(parseIntegerInput('-5')).toBeNull();
+  });
+});
+
+describe('weekdayShort', () => {
+  it('trả thứ viết tắt tiếng Việt', () => {
+    expect(weekdayShort('2026-10-10')).toBe('T7');
+    expect(weekdayShort('2026-10-11')).toBe('CN');
+    expect(weekdayShort('2026-10-12')).toBe('T2');
+  });
+  it('trả chuỗi rỗng khi sai định dạng', () => {
+    expect(weekdayShort('10/10/2026')).toBe('');
+  });
+});
+
+describe('Bộ chọn ngày/giờ và lựa chọn soạn sẵn', () => {
+  it('đổi qua lại giữa YYYY-MM-DD và Date của bộ chọn mà không lệch ngày', () => {
+    const d = localDateFromIso('2026-10-10');
+    expect(d && isoFromLocalDate(d)).toBe('2026-10-10');
+    expect(localDateFromIso('2026-02-30')).toBeNull();
+  });
+
+  it('đổi giờ HH:mm, giờ sai thì dùng 08:00', () => {
+    expect(timeFromLocalDate(localDateFromTime('19:05'))).toBe('19:05');
+    expect(timeFromLocalDate(localDateFromTime(''))).toBe('08:00');
+  });
+
+  it('cộng ngày qua tháng và năm', () => {
+    expect(addDays('2026-10-30', 3)).toBe('2026-11-02');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('nhãn ngắn cho chip số tiền', () => {
+    expect(shortVnd(50_000)).toBe('50k');
+    expect(shortVnd(2_000_000)).toBe('2 tr');
+    expect(shortVnd(1_500_000)).toBe('1,5 tr');
   });
 });

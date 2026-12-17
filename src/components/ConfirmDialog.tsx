@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Button } from './Button';
-import { colors, fontSize, spacing } from '../theme';
+import { colors, fontSize, radius, shadow, spacing } from '../theme';
 
 interface Props {
   visible: boolean;
@@ -19,11 +19,14 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
         <View style={styles.card} accessibilityViewIsModal>
+          <View style={styles.icon}>
+            <Text style={styles.iconText}>!</Text>
+          </View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
           <View style={styles.actions}>
-            <Button label="Hủy" variant="secondary" onPress={onCancel} />
-            <Button label={confirmLabel} variant="danger" onPress={onConfirm} loading={loading} />
+            <Button label="Hủy" variant="secondary" onPress={onCancel} disabled={loading} flex />
+            <Button label={confirmLabel} variant="danger" onPress={onConfirm} loading={loading} flex />
           </View>
         </View>
       </View>
@@ -32,9 +35,19 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: spacing.lg },
-  card: { backgroundColor: colors.background, borderRadius: spacing.md, padding: spacing.lg, gap: spacing.md },
+  backdrop: { flex: 1, backgroundColor: 'rgba(27,54,93,0.55)', justifyContent: 'center', padding: spacing.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, ...shadow.raised },
+  icon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.dangerSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
+  iconText: { color: colors.danger, fontSize: fontSize.title, fontWeight: '800' },
   title: { fontSize: fontSize.subtitle, fontWeight: '700', color: colors.text },
-  message: { fontSize: fontSize.body, color: colors.text },
-  actions: { gap: spacing.sm },
+  message: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 22 },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
 });

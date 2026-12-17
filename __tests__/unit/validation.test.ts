@@ -27,7 +27,7 @@ describe('M04 validateTrip (T02, T10)', () => {
     const r = validateTrip(trip);
     expect(r).toEqual({
       ok: true,
-      value: { title: 'Đà Nẵng 2026', destination: 'Đà Nẵng', startDate: '2026-10-10', endDate: '2026-10-13', travelerCount: 2, budgetVnd: 6_000_000 },
+      value: { title: 'Đà Nẵng 2026', destination: 'Đà Nẵng', startDate: '2026-10-10', endDate: '2026-10-13', travelerCount: 2, budgetVnd: 6_000_000, members: [] },
     });
   });
   it('ngày kết thúc trước ngày bắt đầu bị chặn', () => {
@@ -51,14 +51,14 @@ describe('M07 validateActivity', () => {
   });
   it('ngày ngoài chuyến, giờ sai, tên quá dài (T12)', () => {
     const r = validateActivity({ ...base, date: '2026-10-14', startTime: '8h', title: 'x'.repeat(101) }, '2026-10-10', '2026-10-13');
-    expect(!r.ok && r.errors).toEqual({ date: 'Ngày nằm ngoài chuyến', startTime: 'Nhập giờ dạng 08:30', title: 'Nội dung quá dài' });
+    expect(!r.ok && r.errors).toEqual({ date: 'Ngày nằm ngoài chuyến', startTime: 'Chọn giờ bắt đầu', title: 'Nội dung quá dài' });
   });
 });
 
 describe('M09 validateExpense (T05)', () => {
   const base = { title: 'Ăn sáng', amountVnd: '120000', category: 'an_uong' as const, spentDate: '10/10/2026' };
   it('hợp lệ', () => {
-    expect(validateExpense(base)).toEqual({ ok: true, value: { title: 'Ăn sáng', amountVnd: 120_000, category: 'an_uong', spentDate: '2026-10-10' } });
+    expect(validateExpense(base)).toEqual({ ok: true, value: { title: 'Ăn sáng', amountVnd: 120_000, category: 'an_uong', spentDate: '2026-10-10', paidBy: '', splitAmong: [] } });
   });
   it('chặn số tiền 0 và chưa chọn danh mục', () => {
     const r = validateExpense({ ...base, amountVnd: '0', category: '' });

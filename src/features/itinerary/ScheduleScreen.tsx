@@ -1,17 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
-import { ChipGroup } from '../../components/ChipGroup';
 import { EmptyState } from '../../components/EmptyState';
+import { images } from '../../assets/images';
+import { Fab } from '../../components/Fab';
 import { LoadingView } from '../../components/LoadingView';
+import { ProgressBar } from '../../components/ProgressBar';
 import { StatusBanner } from '../../components/StatusBanner';
 import { SyncBadge } from '../../components/SyncBadge';
-import { enumerateDates, todayInVietnam } from '../../lib/dates';
+import { enumerateDates, todayInVietnam, weekdayShort } from '../../lib/dates';
 import { formatDate } from '../../lib/format';
 import { dayProgress } from '../../lib/progress';
 import type { TripTabScreenProps } from '../../navigation/types';
 import type { Activity } from '../../types/domain';
-import { colors, fontSize, spacing, touchTarget } from '../../theme';
+import { colors, fontSize, radius, shadow, spacing, touchTarget } from '../../theme';
 import { useUid } from '../auth/AuthContext';
 import { useTripDetail } from '../trips/TripDetailContext';
 import { OFFLINE_NOTICE } from '../trips/offline';
@@ -60,52 +62,104 @@ export function ScheduleScreen({ navigation, route }: TripTabScreenProps<'Schedu
   const openForm = (activityId?: string) =>
     navigation.navigate('ActivityForm', { tripId: trip.id, date, activityId });
 
+  const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+
   return (
     <View style={styles.container}>
-      <ChipGroup
-        accessibilityLabel="Chọn ngày"
-        options={dates.map((d, i) => ({ value: d, label: `Ngày ${i + 1} · ${formatDate(d).slice(0, 5)}` }))}
-        selected={date}
-        onSelect={setDate}
-      />
-      {fromCache ? <StatusBanner kind="warning" message={OFFLINE_NOTICE} /> : null}
-      {activitiesError ? <StatusBanner kind="error" message={activitiesError.message} /> : null}
-      {toggleError ? <StatusBanner kind="error" message={toggleError} /> : null}
+      <View style={styles.dayBar}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          accessibilityLabel="Chọn ngày"
+          contentContainerStyle={styles.days}>
+          {dates.map((d, i) => {
+            const active = d === date;
+            const has = (activities ?? []).some(a => a.date === d);
+            return (
+              <Pressable
+                key={d}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`Ngày ${i + 1}, ${weekdayShort(d)} ${formatDate(d)}`}
+                onPress={() => setDate(d)}
+                style={[styles.day, active && styles.dayActive]}>
+                <Text style={[styles.dayIndex, active && styles.dayTextActive]}>Ngày {i + 1}</Text>
+                <Text style={[styles.dayDate, active && styles.dayTextActive]}>{formatDate(d).slice(0, 5)}</Text>
+                <Text style={[styles.dayWeek, active && styles.dayTextActive]}>{weekdayShort(d)}</Text>
+                <View style={[styles.dot, has && styles.dotOn, active && has && styles.dotActive]} />
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {!activities ? (
         <LoadingView message="Đang tải lịch…" />
       ) : (
-        <>
-          {progress.total > 0 ? (
-            <Text style={styles.progress} accessibilityLiveRegion="polite">
-              {formatDate(date)} · đã xong {progress.done}/{progress.total}
-            </Text>
-          ) : null}
-          <FlatList
-            data={ofDay}
-            keyExtractor={a => a.id}
-            renderItem={({ item }) => (
-              <ActivityRow activity={item} onToggle={() => toggle(item)} onOpen={() => openForm(item.id)} />
-            )}
-            ListEmptyComponent={
-              <EmptyState
-                message={`Ngày ${formatDate(date)} chưa có hoạt động.`}
-                actionLabel="Thêm hoạt động"
-                onAction={() => openForm()}
-              />
-            }
-            contentContainerStyle={styles.list}
-          />
-          {ofDay.length > 0 ? <Button label="Thêm hoạt động" onPress={() => openForm()} /> : null}
-        </>
+        <FlatList
+          data={ofDay}
+          keyExtractor={a => a.id}
+          ListHeaderComponent={
+            <>
+              {fromCache ? <StatusBanner kind="warning" message={OFFLINE_NOTICE} /> : null}
+              {activitiesError ? <StatusBanner kind="error" message={activitiesError.message} /> : null}
+              {toggleError ? <StatusBanner kind="error" message={toggleError} /> : null}
+              <View style={styles.ai}>
+                <Button
+                  label="✨ AI gợi ý địa điểm"
+                  variant="secondary"
+                  onPress={() => navigation.navigate('PlaceSuggestions', { tripId: trip.id, date })}
+                />
+              </View>
+              {progress.total > 0 ? (
+                <View style={styles.progress}>
+                  <View style={styles.progressTop}>
+                    <Text style={styles.progressText} accessibilityLiveRegion="polite">
+                      {formatDate(date)} · đã xong {progress.done}/{progress.total}
+                    </Text>
+                    <Text style={styles.progressPct}>{percent}%</Text>
+                  </View>
+                  <ProgressBar percent={percent} color={colors.success} trackColor={colors.successSurface} />
+                </View>
+              ) : null}
+            </>
+          }
+          renderItem={({ item }) => (
+            <ActivityRow activity={item} onToggle={() => toggle(item)} onOpen={() => openForm(item.id)} />
+          )}
+          ListEmptyComponent={
+            <EmptyState
+              image={images.emptySchedule}
+              title="Ngày này còn trống"
+              message={`Ngày ${formatDate(date)} chưa có hoạt động.`}
+              actionLabel="Thêm hoạt động"
+              onAction={() => openForm()}
+            />
+          }
+          contentContainerStyle={styles.list}
+        />
       )}
+      {activities && ofDay.length > 0 ? <Fab label="Thêm hoạt động" onPress={() => openForm()} /> : null}
     </View>
   );
 }
 
 function ActivityRow({ activity, onToggle, onOpen }: { activity: Activity; onToggle: () => void; onOpen: () => void }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, activity.isDone && styles.rowDone]}>
+      <View style={styles.timeCol}>
+        <Text style={styles.time}>{activity.startTime}</Text>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Sửa ${activity.title}`} onPress={onOpen} style={styles.rowBody}>
+        <Text style={[styles.title, activity.isDone && styles.done]} numberOfLines={2}>{activity.title}</Text>
+        {activity.locationText ? <Text style={styles.meta} numberOfLines={1}>{activity.locationText}</Text> : null}
+        {activity.note ? <Text style={styles.note} numberOfLines={2}>{activity.note}</Text> : null}
+        {activity.pending ? (
+          <View style={styles.badge}>
+            <SyncBadge />
+          </View>
+        ) : null}
+      </Pressable>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: activity.isDone }}
@@ -116,31 +170,80 @@ function ActivityRow({ activity, onToggle, onOpen }: { activity: Activity; onTog
           {activity.isDone ? <Text style={styles.checkMark}>✓</Text> : null}
         </View>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Sửa ${activity.title}`} onPress={onOpen} style={styles.rowBody}>
-        <View style={styles.rowTop}>
-          <Text style={styles.time}>{activity.startTime}</Text>
-          {activity.pending ? <SyncBadge /> : null}
-        </View>
-        <Text style={[styles.title, activity.isDone && styles.done]}>{activity.title}</Text>
-        {activity.locationText ? <Text style={styles.meta}>{activity.locationText}</Text> : null}
-      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.md, gap: spacing.sm, backgroundColor: colors.background },
-  progress: { fontSize: fontSize.body, color: colors.text, fontWeight: '600' },
-  list: { flexGrow: 1 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.surface, borderRadius: spacing.sm, marginBottom: spacing.sm },
-  checkHit: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', margin: spacing.xs },
-  check: { width: 24, height: 24, borderRadius: 4, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.primary },
-  checkMark: { color: colors.onPrimary, fontWeight: '700' },
-  rowBody: { flex: 1, paddingVertical: spacing.sm, paddingRight: spacing.md, minHeight: touchTarget, gap: 2 },
-  rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  time: { fontSize: fontSize.caption, color: colors.primary, fontWeight: '700' },
-  title: { fontSize: fontSize.body, color: colors.text },
+  ai: { marginBottom: spacing.sm },
+  container: { flex: 1, backgroundColor: colors.background },
+  dayBar: { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  days: { gap: spacing.sm, padding: spacing.md },
+  day: {
+    width: 68,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    borderRadius: radius.lg,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryContainer,
+    gap: 2,
+  },
+  dayActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dayIndex: { fontSize: 11, color: colors.textMuted, fontWeight: '600' },
+  dayDate: { fontSize: fontSize.body, color: colors.navy, fontWeight: '800' },
+  dayWeek: { fontSize: fontSize.caption, color: colors.textMuted },
+  dayTextActive: { color: colors.onPrimary },
+  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2, backgroundColor: 'transparent' },
+  dotOn: { backgroundColor: colors.accent },
+  dotActive: { backgroundColor: colors.primaryContainer },
+  list: { flexGrow: 1, padding: spacing.md, paddingBottom: 112 },
+  progress: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    gap: spacing.sm,
+    ...shadow.card,
+  },
+  progressTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  progressText: { fontSize: fontSize.small, color: colors.text, fontWeight: '600' },
+  progressPct: { fontSize: fontSize.small, color: colors.success, fontWeight: '800' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    marginBottom: spacing.sm,
+    overflow: 'hidden',
+    ...shadow.card,
+  },
+  rowDone: { opacity: 0.75 },
+  timeCol: {
+    width: 68,
+    backgroundColor: colors.primarySoft,
+    borderRightWidth: 3,
+    borderRightColor: colors.accent,
+    alignItems: 'center',
+    paddingTop: spacing.md,
+  },
+  time: { fontSize: fontSize.body, color: colors.primary, fontWeight: '800' },
+  rowBody: { flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.md, minHeight: touchTarget, gap: 2 },
+  title: { fontSize: fontSize.body, color: colors.text, fontWeight: '700' },
   done: { textDecorationLine: 'line-through', color: colors.textMuted },
-  meta: { fontSize: fontSize.caption, color: colors.textMuted },
+  meta: { fontSize: fontSize.small, color: colors.textMuted },
+  note: { fontSize: fontSize.caption, color: colors.text, marginTop: 2 },
+  badge: { flexDirection: 'row', marginTop: spacing.xs },
+  checkHit: { width: touchTarget + 8, alignItems: 'center', justifyContent: 'center' },
+  check: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkOn: { backgroundColor: colors.success, borderColor: colors.success },
+  checkMark: { color: colors.onPrimary, fontWeight: '800' },
 });

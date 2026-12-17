@@ -1,16 +1,20 @@
 import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
+import { images } from '../../assets/images';
+import { Fab } from '../../components/Fab';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBanner } from '../../components/StatusBanner';
 import { SyncBadge } from '../../components/SyncBadge';
+import { weekdayShort } from '../../lib/dates';
 import { formatDate, formatVnd } from '../../lib/format';
-import { balance, totalSpent } from '../../lib/money';
 import { CATEGORY_LABELS } from '../../lib/validation';
 import type { TripTabScreenProps } from '../../navigation/types';
-import type { Expense } from '../../types/domain';
-import { colors, fontSize, spacing, touchTarget } from '../../theme';
+import type { Expense, ExpenseCategory } from '../../types/domain';
+import { colors, fontSize, radius, shadow, spacing } from '../../theme';
+import { BudgetSummary } from './BudgetSummary';
+import { CategoryChart } from './CategoryChart';
+import { Button } from '../../components/Button';
 import { useTripDetail } from '../trips/TripDetailContext';
 import { OFFLINE_NOTICE } from '../trips/offline';
 
@@ -20,7 +24,7 @@ export function ExpensesScreen({ navigation }: TripTabScreenProps<'Expenses'>) {
 
   if (!expenses) {
     return expensesError ? (
-      <View style={styles.container}>
+      <View style={[styles.container, styles.pad]}>
         <StatusBanner kind="error" message={expensesError.message} />
       </View>
     ) : (
@@ -28,53 +32,109 @@ export function ExpensesScreen({ navigation }: TripTabScreenProps<'Expenses'>) {
     );
   }
 
-  const spent = totalSpent(expenses);
-  const left = balance(trip.budgetVnd, expenses);
-  const over = left < 0;
+  const rows = buildRows(expenses);
   const open = (expenseId?: string) => navigation.navigate('ExpenseForm', { tripId: trip.id, expenseId });
 
   return (
     <View style={styles.container}>
-      {fromCache ? <StatusBanner kind="warning" message={OFFLINE_NOTICE} /> : null}
-      <View style={styles.summary} accessibilityLiveRegion="polite">
-        <SummaryRow label="Ngân sách" value={formatVnd(trip.budgetVnd)} />
-        <SummaryRow label="Đã chi" value={formatVnd(spent)} />
-        {over ? (
-          <SummaryRow label="Vượt ngân sách" value={formatVnd(-left)} danger />
-        ) : (
-          <SummaryRow label="Còn lại" value={formatVnd(left)} strong />
-        )}
-      </View>
       <FlatList
-        data={expenses}
-        keyExtractor={e => e.id}
-        renderItem={({ item }) => <ExpenseRow expense={item} onPress={() => open(item.id)} />}
+        data={rows}
+        keyExtractor={r => r.key}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            {fromCache ? <StatusBanner kind="warning" message={OFFLINE_NOTICE} /> : null}
+            <BudgetSummary budgetVnd={trip.budgetVnd} expenses={expenses} />
+            <View style={styles.gap} />
+            <CategoryChart expenses={expenses} />
+            {expenses.length > 0 ? (
+              <View style={styles.split}>
+                <Button
+                  label={trip.members.length >= 2 ? `Chia tiền nhóm (${trip.members.length} người)` : 'Chia tiền nhóm'}
+                  variant="secondary"
+                  onPress={() => navigation.navigate('Settlement', { tripId: trip.id })}
+                />
+              </View>
+            ) : null}
+            {expenses.length > 0 ? <Text style={styles.section}>Các khoản chi</Text> : null}
+          </View>
+        }
+        renderItem={({ item }) =>
+          item.type === 'day' ? (
+            <View style={styles.dayRow}>
+              <Text style={styles.dayLabel}>
+                {weekdayShort(item.date)} {formatDate(item.date)}
+                {item.date < trip.startDate ? ' · Chuẩn bị trước' : ''}
+              </Text>
+              <Text style={styles.dayTotal}>{formatVnd(item.total)}</Text>
+            </View>
+          ) : (
+            <ExpenseRow expense={item.expense} onPress={() => open(item.expense.id)} />
+          )
+        }
         ListEmptyComponent={
-          <EmptyState message="Chưa có khoản chi nào." actionLabel="Thêm khoản chi" onAction={() => open()} />
+          <EmptyState
+            image={images.emptyExpenses}
+            title="Chưa có khoản chi nào"
+            message="Ghi lại khoản chi để theo dõi số tiền còn lại."
+            actionLabel="Thêm khoản chi"
+            onAction={() => open()}
+          />
         }
         contentContainerStyle={styles.list}
       />
-      {expenses.length > 0 ? <Button label="Thêm khoản chi" onPress={() => open()} /> : null}
+      {expenses.length > 0 ? <Fab label="Thêm khoản chi" onPress={() => open()} /> : null}
     </View>
   );
 }
 
-function SummaryRow({ label, value, danger, strong }: { label: string; value: string; danger?: boolean; strong?: boolean }) {
-  return (
-    <View style={styles.summaryRow}>
-      <Text style={[styles.summaryLabel, danger && styles.danger]}>{label}</Text>
-      <Text style={[styles.summaryValue, (danger || strong) && styles.bold, danger && styles.danger]}>{value}</Text>
-    </View>
-  );
+type Row =
+  | { type: 'day'; key: string; date: string; total: number }
+  | { type: 'expense'; key: string; expense: Expense };
+
+/** Gom theo ngày chi (danh sách đã sắp mới nhất trước), chèn dòng tiêu đề ngày kèm tổng. */
+function buildRows(expenses: Expense[]): Row[] {
+  const rows: Row[] = [];
+  let i = 0;
+  while (i < expenses.length) {
+    const date = expenses[i].spentDate;
+    let j = i;
+    let total = 0;
+    while (j < expenses.length && expenses[j].spentDate === date) {
+      total += expenses[j].amountVnd;
+      j++;
+    }
+    rows.push({ type: 'day', key: `day-${date}`, date, total });
+    for (let k = i; k < j; k++) {
+      rows.push({ type: 'expense', key: expenses[k].id, expense: expenses[k] });
+    }
+    i = j;
+  }
+  return rows;
 }
+
+const CATEGORY_GLYPH: Record<ExpenseCategory, string> = {
+  an_uong: '🍜',
+  di_chuyen: '🚕',
+  luu_tru: '🏨',
+  tham_quan: '📸',
+  khac: '•',
+};
 
 function ExpenseRow({ expense, onPress }: { expense: Expense; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Sửa khoản chi ${expense.title}`} onPress={onPress} style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Sửa khoản chi ${expense.title}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <View style={styles.icon}>
+        <Text style={styles.iconText}>{CATEGORY_GLYPH[expense.category]}</Text>
+      </View>
       <View style={styles.rowMain}>
-        <Text style={styles.title}>{expense.title}</Text>
+        <Text style={styles.title} numberOfLines={1}>{expense.title}</Text>
         <Text style={styles.meta}>
-          {CATEGORY_LABELS[expense.category]} · {formatDate(expense.spentDate)}
+          {CATEGORY_LABELS[expense.category]}
+          {expense.paidBy ? ` · ${expense.paidBy} trả` : ''}
         </Text>
       </View>
       <View style={styles.rowEnd}>
@@ -86,18 +146,47 @@ function ExpenseRow({ expense, onPress }: { expense: Expense; onPress: () => voi
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.md, gap: spacing.sm, backgroundColor: colors.background },
-  summary: { backgroundColor: colors.surface, borderRadius: spacing.sm, padding: spacing.md, gap: spacing.xs },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  summaryLabel: { fontSize: fontSize.body, color: colors.text },
-  summaryValue: { fontSize: fontSize.body, color: colors.text },
-  bold: { fontWeight: '700' },
-  danger: { color: colors.danger },
-  list: { flexGrow: 1 },
-  row: { flexDirection: 'row', minHeight: touchTarget, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, gap: spacing.sm },
+  container: { flex: 1, backgroundColor: colors.background },
+  pad: { padding: spacing.md },
+  list: { flexGrow: 1, padding: spacing.md, paddingBottom: 112 },
+  header: { marginBottom: spacing.sm },
+  gap: { height: spacing.md },
+  split: { marginTop: spacing.md },
+  section: {
+    fontSize: fontSize.small,
+    fontWeight: '700',
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginTop: spacing.lg,
+  },
+  dayRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm, marginBottom: spacing.sm },
+  dayLabel: { fontSize: fontSize.small, fontWeight: '700', color: colors.primary },
+  dayTotal: { fontSize: fontSize.small, color: colors.textMuted, fontWeight: '600' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 64,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    gap: spacing.md,
+    ...shadow.card,
+  },
+  pressed: { opacity: 0.88 },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconText: { fontSize: 18, color: colors.primary },
   rowMain: { flex: 1, gap: 2 },
   rowEnd: { alignItems: 'flex-end', gap: spacing.xs },
-  title: { fontSize: fontSize.body, color: colors.text },
+  title: { fontSize: fontSize.body, color: colors.text, fontWeight: '600' },
   meta: { fontSize: fontSize.caption, color: colors.textMuted },
-  amount: { fontSize: fontSize.body, color: colors.text, fontWeight: '600' },
+  amount: { fontSize: fontSize.body, color: colors.navy, fontWeight: '800' },
 });

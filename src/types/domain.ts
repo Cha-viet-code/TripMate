@@ -23,6 +23,8 @@ export interface Trip {
   endDate: string; // YYYY-MM-DD
   travelerCount: number;
   budgetVnd: number; // số nguyên VND
+  /** Tên các thành viên để chia tiền nhóm; rỗng nếu đi một mình hoặc chưa nhập. */
+  members: string[];
   status: TripStatus;
   pending: boolean;
 }
@@ -44,12 +46,35 @@ export interface Expense {
   title: string;
   category: ExpenseCategory;
   amountVnd: number; // số nguyên VND > 0
+  /** Thành viên đã trả; '' khi chưa ghi. */
+  paidBy: string;
+  /** Những người cùng chịu khoản này; rỗng = chia đều cho cả nhóm. */
+  splitAmong: string[];
+  pending: boolean;
+}
+
+export type PackingGroup = 'giay_to' | 'quan_ao' | 've_sinh' | 'dien_tu' | 'suc_khoe' | 'khac';
+
+export const PACKING_GROUPS: readonly PackingGroup[] = [
+  'giay_to',
+  'quan_ao',
+  've_sinh',
+  'dien_tu',
+  'suc_khoe',
+  'khac',
+];
+
+export interface PackingItem {
+  id: string;
+  title: string;
+  group: PackingGroup;
+  isPacked: boolean;
   pending: boolean;
 }
 
 export type TripInput = Pick<
   Trip,
-  'title' | 'destination' | 'startDate' | 'endDate' | 'travelerCount' | 'budgetVnd'
+  'title' | 'destination' | 'startDate' | 'endDate' | 'travelerCount' | 'budgetVnd' | 'members'
 >;
 export type ActivityInput = Pick<
   Activity,
@@ -57,8 +82,9 @@ export type ActivityInput = Pick<
 >;
 export type ExpenseInput = Pick<
   Expense,
-  'spentDate' | 'title' | 'category' | 'amountVnd'
+  'spentDate' | 'title' | 'category' | 'amountVnd' | 'paidBy' | 'splitAmong'
 >;
+export type PackingInput = Pick<PackingItem, 'title' | 'group' | 'isPacked'>;
 
 export type Result<T> =
   | { ok: true; data: T }

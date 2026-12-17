@@ -38,9 +38,15 @@ service cloud.firestore {
               : request.resource.data.createdAt == resource.data.createdAt);
     }
 
+    // Danh sách tên (thành viên nhóm): tối đa 20 tên, mỗi tên 1–40 ký tự.
+    // Rules không lặp được qua mảng nên chỉ giới hạn kích thước; app tự kiểm tra từng tên.
+    function nameList(l) {
+      return l is list && l.size() <= 20;
+    }
+
     function validTrip(d) {
       return d.keys().hasOnly(['title', 'destination', 'startDate', 'endDate',
-                               'travelerCount', 'budgetVnd', 'status', 'createdAt', 'updatedAt'])
+                               'travelerCount', 'budgetVnd', 'members', 'status', 'createdAt', 'updatedAt'])
         && d.keys().hasAll(['title', 'destination', 'startDate', 'endDate',
                             'travelerCount', 'budgetVnd', 'status', 'createdAt', 'updatedAt'])
         && strLen(d.title, 1, 100)
@@ -48,7 +54,8 @@ service cloud.firestore {
         && isDate(d.startDate) && isDate(d.endDate) && d.startDate <= d.endDate
         && d.travelerCount is int && d.travelerCount >= 1
         && d.budgetVnd is int && d.budgetVnd >= 0 && d.budgetVnd <= 100000000000
-        && d.status in ['active', 'archived'];
+        && d.status in ['active', 'archived']
+        && nameList(d.get('members', []));
     }
 
     match /users/{uid}/trips/{t} {
@@ -88,17 +95,34 @@ service cloud.firestore {
       match /expenses/{id} {
         function validExpense(d) {
           return d.keys().hasOnly(['spentDate', 'title', 'category', 'amountVnd',
-                                   'createdAt', 'updatedAt'])
+                                   'paidBy', 'splitAmong', 'createdAt', 'updatedAt'])
             && d.keys().hasAll(['spentDate', 'title', 'category', 'amountVnd',
                                 'createdAt', 'updatedAt'])
             && strLen(d.title, 1, 100)
             && d.category in ['an_uong', 'di_chuyen', 'luu_tru', 'tham_quan', 'khac']
             && isDate(d.spentDate)
-            && d.amountVnd is int && d.amountVnd > 0 && d.amountVnd <= 1000000000;
+            && d.amountVnd is int && d.amountVnd > 0 && d.amountVnd <= 1000000000
+            && strLen(d.get('paidBy', ''), 0, 40)
+            && nameList(d.get('splitAmong', []));
         }
         allow read, delete: if isOwner(uid) && tripActive(uid, t);
         allow create, update: if isOwner(uid) && tripActive(uid, t)
           && validExpense(request.resource.data)
+          && timestampsOk();
+      }
+
+      // Checklist đồ cần mang.
+      match /packing/{id} {
+        function validPacking(d) {
+          return d.keys().hasOnly(['title', 'group', 'isPacked', 'createdAt', 'updatedAt'])
+            && d.keys().hasAll(['title', 'group', 'isPacked', 'createdAt', 'updatedAt'])
+            && strLen(d.title, 1, 100)
+            && d.group in ['giay_to', 'quan_ao', 've_sinh', 'dien_tu', 'suc_khoe', 'khac']
+            && d.isPacked is bool;
+        }
+        allow read, delete: if isOwner(uid) && tripActive(uid, t);
+        allow create, update: if isOwner(uid) && tripActive(uid, t)
+          && validPacking(request.resource.data)
           && timestampsOk();
       }
     }

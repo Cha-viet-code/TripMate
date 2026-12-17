@@ -1,18 +1,39 @@
+/**
+ * Hằng số giao diện duy nhất của app. Chỉ dùng giá trị từ đây.
+ *
+ * Bảng màu (Color Hunt 1B365D · 005A9C · 60C1E5 · A0E0EF):
+ * - navy    #1B365D: thanh đầu, tiêu đề, chữ chính.
+ * - primary #005A9C: nút chính, liên kết, tab đang chọn.
+ * - sky     #60C1E5: điểm nhấn trang trí (thanh tiến độ, chấm ngày). Không dùng làm màu chữ trên nền trắng.
+ * - mist    #A0E0EF: nền nhạt cho chip, nhãn, nút phụ.
+ */
 export const colors = {
-  primary: '#1A5C6B',
+  navy: '#1B365D',
+  primary: '#005A9C',
   onPrimary: '#FFFFFF',
-  surface: '#F1F6F9',
-  background: '#FFFFFF',
-  text: '#233143',
-  textMuted: '#55657A',
-  border: '#C9D6DF',
+  accent: '#60C1E5',
+  primaryContainer: '#A0E0EF',
+  /** Nền rất nhạt pha từ mist, dùng cho chip chưa chọn, ô thông tin. */
+  primarySoft: '#E6F6FB',
+  /** Chữ mờ trên nền navy. */
+  onNavyMuted: '#B9D7EC',
+
+  background: '#F3F8FB',
+  /** Nền thẻ. */
+  surface: '#FFFFFF',
+  text: '#1B365D',
+  textMuted: '#5B6E86',
+  border: '#D5E4EE',
+
   danger: '#B3261E',
-  dangerSurface: '#FBEAEA',
-  success: '#1E6B3A',
-  warningSurface: '#FFF4D6',
+  dangerSurface: '#FCE9E7',
+  success: '#1E7A4C',
+  successSurface: '#DDF3E7',
+  warning: '#8A5A00',
+  warningSurface: '#FFF3D6',
 } as const;
 
-/** Lưới 8: mọi khoảng cách là bội số của 8. */
+/** Lưới 8, lưới phụ 4. */
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -21,12 +42,45 @@ export const spacing = {
   xl: 32,
 } as const;
 
+export const radius = {
+  sm: 6,
+  md: 12, // nút, ô nhập
+  lg: 16, // thẻ
+  xl: 24, // hộp thoại, khối đầu trang
+  full: 999,
+} as const;
+
 export const fontSize = {
   caption: 13,
+  small: 14,
   body: 16,
   subtitle: 18,
-  title: 24,
+  title: 22,
+  display: 28,
 } as const;
 
 /** Vùng chạm tối thiểu khoảng 48. */
 export const touchTarget = 48;
+
+export const size = {
+  input: 52,
+  fab: 56,
+} as const;
+
+/** Đổ bóng nhẹ cho thẻ (iOS dùng shadow, Android dùng elevation). */
+export const shadow = {
+  card: {
+    shadowColor: colors.navy,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  raised: {
+    shadowColor: colors.navy,
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+} as const;

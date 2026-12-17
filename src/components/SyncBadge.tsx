@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { colors, fontSize, spacing } from '../theme';
+import { colors, fontSize, radius, spacing } from '../theme';
 
 /** Nhãn "Đang đồng bộ" cho bản ghi đang chờ máy chủ xác nhận (T08). */
 export function SyncBadge() {
@@ -9,12 +9,13 @@ export function SyncBadge() {
 
 const styles = StyleSheet.create({
   badge: {
-    fontSize: fontSize.caption,
-    color: colors.text,
+    fontSize: fontSize.caption - 1,
+    fontWeight: '600',
+    color: colors.warning,
     backgroundColor: colors.warningSurface,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: spacing.xs,
+    borderRadius: radius.full,
     overflow: 'hidden',
   },
 });

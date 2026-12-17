@@ -9,7 +9,7 @@ import {
 import type { DocumentData } from '@react-native-firebase/firestore';
 import { newId, tripDoc, tripsCol } from '../../lib/firebase';
 import type { OnData, OnError } from '../../lib/firebase/listen';
-import { int, str } from '../../lib/firebase/snapshot';
+import { int, str, strList } from '../../lib/firebase/snapshot';
 import { runWrite } from '../../lib/firebase/write';
 import { toFailure } from '../../lib/errors';
 import type { Result, Trip, TripInput } from '../../types/domain';
@@ -23,6 +23,7 @@ function toTrip(id: string, d: DocumentData, pending: boolean): Trip {
     endDate: str(d.endDate),
     travelerCount: int(d.travelerCount, 1),
     budgetVnd: int(d.budgetVnd),
+    members: strList(d.members),
     status: d.status === 'archived' ? 'archived' : 'active',
     pending,
   };

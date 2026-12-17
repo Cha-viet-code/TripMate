@@ -244,3 +244,35 @@ describe('T09 · Dữ liệu sai kiểu hoặc sai ràng buộc', () => {
     await assertFails(setDoc(expRef(db, 'x', A, 'missing'), expenseData()));
   });
 });
+
+describe('Chia tiền nhóm và checklist đồ cần mang', () => {
+  const packRef = (db: Firestore, id = 'p1') => doc(db, 'users', A, 'trips', TRIP, 'packing', id);
+  const packData = (over: Record<string, unknown> = {}) => ({
+    title: 'Kem chống nắng',
+    group: 'suc_khoe',
+    isPacked: false,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...over,
+  });
+
+  it('chuyến có thành viên, khoản chi có người trả và người cùng chịu', async () => {
+    const db = dbAs(A);
+    await assertSucceeds(setDoc(tripRef(db, A, 'group'), tripData({ members: ['An', 'Bình', 'Chi'] })));
+    await assertSucceeds(setDoc(expRef(db, 'g1'), expenseData({ paidBy: 'An', splitAmong: ['An', 'Chi'] })));
+    await assertFails(setDoc(tripRef(db, A, 'g2'), tripData({ members: 'An' })));
+    await assertFails(setDoc(tripRef(db, A, 'g3'), tripData({ members: Array.from({ length: 21 }, (_, i) => `N${i}`) })));
+    await assertFails(setDoc(expRef(db, 'g4'), expenseData({ paidBy: 'x'.repeat(41) })));
+  });
+
+  it('thêm, tích, xóa đồ cần mang; chặn nhóm lạ và trường lạ', async () => {
+    const db = dbAs(A);
+    await assertSucceeds(setDoc(packRef(db), packData()));
+    await assertSucceeds(updateDoc(packRef(db), { isPacked: true, updatedAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(packRef(db)));
+    await assertFails(setDoc(packRef(db, 'p2'), packData({ group: 'do_an' })));
+    await assertFails(setDoc(packRef(db, 'p3'), packData({ title: '' })));
+    await assertFails(setDoc(packRef(db, 'p4'), packData({ owner: 'B' })));
+    await assertFails(setDoc(doc(dbAs(B), 'users', A, 'trips', TRIP, 'packing', 'p5'), packData()));
+  });
+});

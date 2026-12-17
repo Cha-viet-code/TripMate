@@ -7,8 +7,10 @@ import { FormScreen } from '../../components/FormScreen';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBanner } from '../../components/StatusBanner';
 import { TextField } from '../../components/TextField';
+import { TimeField } from '../../components/PickerField';
 import { enumerateDates } from '../../lib/dates';
 import { formatDate } from '../../lib/format';
+import { ACTIVITY_TITLE_PRESETS, TIME_PRESETS } from '../../lib/presets';
 import { validateActivity, type ActivityFormValues, type FieldErrors } from '../../lib/validation';
 import type { TripScreenProps } from '../../navigation/types';
 import { colors, fontSize, spacing } from '../../theme';
@@ -16,9 +18,12 @@ import { useUid } from '../auth/AuthContext';
 import { useActivities, useTrip } from '../trips/hooks';
 import { createActivity, deleteActivity, newActivityId, updateActivity } from './activityRepository';
 
+const TIME_OPTIONS = TIME_PRESETS.map(t => ({ value: t.value as string, label: t.label }));
+const TITLE_OPTIONS = ACTIVITY_TITLE_PRESETS.map(t => ({ value: t as string, label: t }));
+
 /** M07 · Thêm/sửa hoạt động. Mở từ một ngày thì điền sẵn ngày đó. */
 export function ActivityFormScreen({ navigation, route }: TripScreenProps<'ActivityForm'>) {
-  const { tripId, activityId, date: initialDate } = route.params;
+  const { tripId, activityId, date: initialDate, prefill } = route.params;
   const uid = useUid();
   const trip = useTrip(uid, tripId);
   const activities = useActivities(uid, tripId);
@@ -28,10 +33,10 @@ export function ActivityFormScreen({ navigation, route }: TripScreenProps<'Activ
   const createId = useRef<string | null>(null);
   const [values, setValues] = useState<ActivityFormValues>({
     date: initialDate,
-    startTime: '',
-    title: '',
-    locationText: '',
-    note: '',
+    startTime: prefill?.startTime ?? '',
+    title: prefill?.title ?? '',
+    locationText: prefill?.locationText ?? '',
+    note: prefill?.note ?? '',
     isDone: false,
   });
   const [initialized, setInitialized] = useState(!isEdit);
@@ -135,8 +140,23 @@ export function ActivityFormScreen({ navigation, route }: TripScreenProps<'Activ
       />
       {errors.date ? <Text style={styles.error}>{errors.date}</Text> : null}
       <View style={styles.gap} />
-      <TextField label="Giờ bắt đầu" value={values.startTime} onChangeText={set('startTime')} placeholder="08:30" keyboardType="numbers-and-punctuation" maxLength={5} error={errors.startTime} />
-      <TextField label="Hoạt động" value={values.title} onChangeText={set('title')} placeholder="Biển Mỹ Khê" error={errors.title} />
+      <TimeField label="Giờ bắt đầu" value={values.startTime} onChange={set('startTime')} error={errors.startTime} />
+      <ChipGroup
+        accessibilityLabel="Giờ gợi ý"
+        options={TIME_OPTIONS}
+        selected={values.startTime}
+        onSelect={set('startTime')}
+      />
+      <View style={styles.gap} />
+      <Text style={styles.label}>Hoạt động</Text>
+      <ChipGroup
+        accessibilityLabel="Hoạt động thường gặp"
+        options={TITLE_OPTIONS}
+        selected={values.title}
+        onSelect={set('title')}
+      />
+      <View style={styles.gap} />
+      <TextField label="Hoặc tự đặt tên" value={values.title} onChangeText={set('title')} placeholder="Biển Mỹ Khê" error={errors.title} />
       <TextField label="Địa điểm (tùy chọn)" value={values.locationText} onChangeText={set('locationText')} placeholder="Bãi biển Mỹ Khê" error={errors.locationText} />
       <TextField label="Ghi chú (tùy chọn)" value={values.note} onChangeText={set('note')} multiline style={styles.note} error={errors.note} />
       {existing?.pending ? <StatusBanner kind="warning" message="Hoạt động này đang đồng bộ." /> : null}
@@ -160,9 +180,9 @@ export function ActivityFormScreen({ navigation, route }: TripScreenProps<'Activ
 
 const styles = StyleSheet.create({
   pad: { padding: spacing.md },
-  label: { fontSize: fontSize.caption, color: colors.text, fontWeight: '600', marginBottom: spacing.xs },
+  label: { fontSize: fontSize.small, color: colors.text, fontWeight: '600', marginBottom: spacing.xs },
   error: { color: colors.danger, fontSize: fontSize.caption, marginTop: spacing.xs },
   gap: { height: spacing.md },
   note: { minHeight: 96, textAlignVertical: 'top', paddingTop: spacing.sm },
-  actions: { gap: spacing.sm },
+  actions: { gap: spacing.sm, marginTop: spacing.sm },
 });

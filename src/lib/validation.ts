@@ -50,8 +50,28 @@ export interface TripFormValues {
   endDate: string; // dd/MM/yyyy
   travelerCount: string;
   budgetVnd: string;
+  /** Tên thành viên nhóm (tùy chọn). */
+  members?: string[];
 }
 type TripField = keyof TripFormValues;
+
+export const MAX_MEMBERS = 20;
+export const MAX_MEMBER_NAME = 40;
+
+/** Bỏ khoảng trắng thừa, bỏ tên trống và tên trùng (không phân biệt hoa thường). */
+export function normalizeMembers(names: ReadonlyArray<string>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of names) {
+    const name = raw.trim().replace(/\s+/g, ' ');
+    const key = name.toLocaleLowerCase('vi');
+    if (name && !seen.has(key)) {
+      seen.add(key);
+      out.push(name);
+    }
+  }
+  return out;
+}
 
 export function validateTrip(v: TripFormValues): Validated<TripInput, TripField> {
   const errors: FieldErrors<TripField> = {};
@@ -67,10 +87,10 @@ export function validateTrip(v: TripFormValues): Validated<TripInput, TripField>
   const start = parseDisplayDate(v.startDate);
   const end = parseDisplayDate(v.endDate);
   if (!start) {
-    errors.startDate = 'Nhập ngày dạng 10/10/2026';
+    errors.startDate = 'Chọn ngày bắt đầu';
   }
   if (!end) {
-    errors.endDate = 'Nhập ngày dạng 10/10/2026';
+    errors.endDate = 'Chọn ngày kết thúc';
   } else if (start && end < start) {
     errors.endDate = 'Ngày kết thúc phải sau hoặc cùng ngày bắt đầu';
   }
@@ -82,6 +102,12 @@ export function validateTrip(v: TripFormValues): Validated<TripInput, TripField>
   if (budget === null) {
     errors.budgetVnd = 'Ngân sách không âm';
   }
+  const members = normalizeMembers(v.members ?? []);
+  if (members.length > MAX_MEMBERS) {
+    errors.members = `Tối đa ${MAX_MEMBERS} thành viên`;
+  } else if (members.some(m => m.length > MAX_MEMBER_NAME)) {
+    errors.members = `Tên thành viên tối đa ${MAX_MEMBER_NAME} ký tự`;
+  }
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };
   }
@@ -92,8 +118,10 @@ export function validateTrip(v: TripFormValues): Validated<TripInput, TripField>
       destination,
       startDate: start as string,
       endDate: end as string,
-      travelerCount: travelers as number,
+      // Số người không ít hơn số thành viên đã nhập.
+      travelerCount: Math.max(travelers as number, members.length),
       budgetVnd: budget as number,
+      members,
     },
   };
 }
@@ -120,7 +148,7 @@ export function validateActivity(
   }
   const time = v.startTime.trim();
   if (!isTime(time)) {
-    errors.startTime = 'Nhập giờ dạng 08:30';
+    errors.startTime = 'Chọn giờ bắt đầu';
   }
   const title = v.title.trim();
   if (title.length === 0) {
@@ -151,6 +179,10 @@ export interface ExpenseFormValues {
   amountVnd: string;
   category: ExpenseCategory | '';
   spentDate: string; // dd/MM/yyyy
+  /** Người trả ('' nếu không ghi). */
+  paidBy?: string;
+  /** Người cùng chịu; rỗng = cả nhóm. */
+  splitAmong?: string[];
 }
 type ExpenseField = keyof ExpenseFormValues;
 
@@ -177,7 +209,7 @@ export function validateExpense(
   }
   const spentDate = parseDisplayDate(v.spentDate);
   if (!spentDate) {
-    errors.spentDate = 'Nhập ngày dạng 10/10/2026';
+    errors.spentDate = 'Chọn ngày chi';
   }
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };
@@ -189,6 +221,8 @@ export function validateExpense(
       amountVnd: amount as number,
       category: v.category as ExpenseCategory,
       spentDate: spentDate as string,
+      paidBy: (v.paidBy ?? '').trim().slice(0, MAX_MEMBER_NAME),
+      splitAmong: normalizeMembers(v.splitAmong ?? []).slice(0, MAX_MEMBERS),
     },
   };
 }

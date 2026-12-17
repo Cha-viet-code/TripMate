@@ -17,6 +17,7 @@ const trip: Trip = {
   endDate: '2026-10-13',
   travelerCount: 2,
   budgetVnd: 6_000_000,
+  members: [],
   status: 'active',
   pending: false,
 };
@@ -30,9 +31,9 @@ function renderExpenses(budgetVnd: number) {
     activities: [],
     activitiesError: null,
     expenses: [
-      { id: 'e1', title: 'Ăn sáng', category: 'an_uong', amountVnd: 120_000, spentDate: '2026-10-10', pending: false },
-      { id: 'e2', title: 'Khách sạn', category: 'luu_tru', amountVnd: 1_200_000, spentDate: '2026-10-10', pending: true },
-      { id: 'e3', title: 'Di chuyển', category: 'di_chuyen', amountVnd: 80_000, spentDate: '2026-10-10', pending: false },
+      { id: 'e1', title: 'Ăn sáng', category: 'an_uong', amountVnd: 120_000, spentDate: '2026-10-10', paidBy: '', splitAmong: [], pending: false },
+      { id: 'e2', title: 'Khách sạn', category: 'luu_tru', amountVnd: 1_200_000, spentDate: '2026-10-10', paidBy: '', splitAmong: [], pending: true },
+      { id: 'e3', title: 'Di chuyển', category: 'di_chuyen', amountVnd: 80_000, spentDate: '2026-10-10', paidBy: '', splitAmong: [], pending: false },
     ],
     expensesError: null,
     fromCache: false,
@@ -52,14 +53,15 @@ function renderExpenses(budgetVnd: number) {
 }
 
 describe('Hiển thị', () => {
-  it('TripCard hiện khoảng ngày, số người và ngân sách', () => {
+  it('TripCard hiện khoảng ngày, số ngày, số người và ngân sách', () => {
     let r!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       r = ReactTestRenderer.create(<TripCard trip={trip} onPress={() => {}} />);
     });
     expect(texts(r)).toEqual(expect.arrayContaining([
       'Đà Nẵng 2026',
-      '10/10/2026 – 13/10/2026 · 2 người',
+      '10/10/2026 – 13/10/2026 · 4 ngày',
+      '2 người',
       'Ngân sách 6.000.000 ₫',
     ]));
   });

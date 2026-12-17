@@ -10,8 +10,8 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 export function AuthStack() {
   return (
     <Stack.Navigator screenOptions={stackScreenOptions}>
-      <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Đăng nhập' }} />
-      <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Tạo tài khoản' }} />
+      <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Đăng nhập', headerShown: false }} />
+      <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Tạo tài khoản', headerShown: false }} />
     </Stack.Navigator>
   );
 }

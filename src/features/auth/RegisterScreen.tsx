@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { FormScreen } from '../../components/FormScreen';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TextField } from '../../components/TextField';
 import { Button } from '../../components/Button';
 import { StatusBanner } from '../../components/StatusBanner';
 import { validateRegister } from '../../lib/validation';
 import type { AuthScreenProps } from '../../navigation/types';
-import { spacing } from '../../theme';
+import { colors, fontSize, spacing, touchTarget } from '../../theme';
+import { AuthScreenLayout } from './AuthScreenLayout';
 import { register } from './authRepository';
 
 /** M02 · Đăng ký. Thành công thì Firebase tự đăng nhập và app mở M03. */
@@ -34,13 +34,14 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   };
 
   return (
-    <FormScreen>
+    <AuthScreenLayout heading="Tạo tài khoản" subheading="Lưu lịch trình và chi phí, đồng bộ trên mọi thiết bị.">
       <TextField
         label="Email"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         keyboardType="email-address"
+        placeholder="ban@vidu.com"
         error={errors.email}
       />
       <TextField
@@ -59,12 +60,24 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
         error={errors.confirm}
       />
       {formError ? <StatusBanner kind="error" message={formError} /> : null}
-      <View style={styles.actions}>
-        <Button label="Đăng ký" onPress={onSubmit} loading={submitting} />
-        <Button label="Đã có tài khoản? Đăng nhập" variant="text" onPress={() => navigation.goBack()} />
+      <Button label="Đăng ký" onPress={onSubmit} loading={submitting} />
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Đã có tài khoản?</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Đăng nhập"
+          onPress={() => navigation.goBack()}
+          style={styles.link}>
+          <Text style={styles.linkText}>Đăng nhập</Text>
+        </Pressable>
       </View>
-    </FormScreen>
+    </AuthScreenLayout>
   );
 }
 
-const styles = StyleSheet.create({ actions: { gap: spacing.sm } });
+const styles = StyleSheet.create({
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm },
+  footerText: { fontSize: fontSize.small, color: colors.textMuted },
+  link: { minHeight: touchTarget, justifyContent: 'center' },
+  linkText: { fontSize: fontSize.small, color: colors.primary, fontWeight: '700' },
+});

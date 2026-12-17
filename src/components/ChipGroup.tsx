@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, spacing, touchTarget } from '../theme';
+import { colors, fontSize, radius, spacing, touchTarget } from '../theme';
 
 interface Option<T extends string> {
   value: T;
@@ -14,7 +14,7 @@ interface Props<T extends string> {
   accessibilityLabel: string;
 }
 
-/** Dãy lựa chọn cuộn ngang (chọn ngày trong lịch, danh mục chi phí). */
+/** Dãy lựa chọn cuộn ngang (ngày của hoạt động, danh mục chi phí). */
 export function ChipGroup<T extends string>({ options, selected, onSelect, accessibilityLabel }: Props<T>) {
   return (
     <ScrollView
@@ -31,7 +31,10 @@ export function ChipGroup<T extends string>({ options, selected, onSelect, acces
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(o.value)}
             style={[styles.chip, active && styles.active]}>
-            <Text style={[styles.text, active && styles.activeText]}>{o.label}</Text>
+            <Text style={[styles.text, active && styles.activeText]}>
+              {active ? '✓ ' : ''}
+              {o.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -42,15 +45,15 @@ export function ChipGroup<T extends string>({ options, selected, onSelect, acces
 const styles = StyleSheet.create({
   row: { gap: spacing.sm, paddingVertical: spacing.xs },
   chip: {
-    minHeight: touchTarget,
+    minHeight: touchTarget - 8,
     paddingHorizontal: spacing.md,
-    borderRadius: touchTarget / 2,
+    borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: colors.border,
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
   },
-  active: { backgroundColor: colors.primary },
-  text: { fontSize: fontSize.body, color: colors.primary },
-  activeText: { color: colors.onPrimary, fontWeight: '600' },
+  active: { backgroundColor: colors.primary, borderColor: colors.primary },
+  text: { fontSize: fontSize.small, color: colors.text, fontWeight: '500' },
+  activeText: { color: colors.onPrimary, fontWeight: '700' },
 });
