@@ -17,12 +17,19 @@ import {
   type PlaceSuggestion,
 } from '../../lib/placeSuggestions';
 import type { TripScreenProps } from '../../navigation/types';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fontSize, hues, radius, spacing, type HueColors } from '../../theme';
 import { useUid } from '../auth/AuthContext';
 import { useActivities, useTrip } from '../trips/hooks';
 import { suggestPlaces } from './aiPlaces';
 
 const LABELS = PLACE_INTERESTS.map(i => i.label);
+/** Màu theo buổi: sáng vàng, trưa cam, chiều hồng, tối tím. */
+const SLOT_HUE: Record<PlaceSuggestion['bestTime'], HueColors> = {
+  sang: hues.mango,
+  trua: hues.coral,
+  chieu: hues.pink,
+  toi: hues.violet,
+};
 const toValues = (labels: string[]) =>
   PLACE_INTERESTS.filter(i => labels.includes(i.label)).map(i => i.value as PlaceInterest);
 
@@ -83,7 +90,7 @@ export function PlaceSuggestionsScreen({ navigation, route }: TripScreenProps<'P
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottom }]}>
-      <Card icon="sparkle" title={`Gợi ý ở ${t.destination}`} aside={`${days} ngày · ${t.travelerCount} người`}>
+      <Card icon="sparkle" hue="violet" title={`Gợi ý ở ${t.destination}`} aside={`${days} ngày · ${t.travelerCount} người`}>
         <Text style={styles.muted}>Chọn điều bạn thích (có thể bỏ trống), AI sẽ đề xuất địa điểm phù hợp.</Text>
         <MultiChipGroup accessibilityLabel="Sở thích" options={LABELS} selected={interests} onChange={setInterests} />
         <Button icon="sparkle" label={places.length > 0 ? 'Gợi ý lại' : 'Gợi ý bằng AI'} onPress={ask} loading={loading} />
@@ -96,7 +103,7 @@ export function PlaceSuggestionsScreen({ navigation, route }: TripScreenProps<'P
         <Card key={p.name}>
           <View style={styles.head}>
             <Text style={styles.name}>{p.name}</Text>
-            <Text style={styles.slot}>{TIME_SLOT_LABELS[p.bestTime]}</Text>
+            <Text style={[styles.slot, { color: SLOT_HUE[p.bestTime].onSolid, backgroundColor: SLOT_HUE[p.bestTime].solid }]}>{TIME_SLOT_LABELS[p.bestTime]}</Text>
           </View>
           {p.area ? (
             <View style={styles.areaRow}>
@@ -130,8 +137,6 @@ const styles = StyleSheet.create({
   slot: {
     fontSize: fontSize.caption,
     fontWeight: '700',
-    color: colors.navy,
-    backgroundColor: colors.primaryContainer,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.full,

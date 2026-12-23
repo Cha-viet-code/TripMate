@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { images } from '../../assets/images';
-import { Cover } from '../../components/Cover';
+import { HeroScene } from '../../components/HeroScene';
 import { useBottomInset } from '../../components/useBottomInset';
 import { colors, fontSize, radius, shadow, spacing } from '../../theme';
 
@@ -19,13 +19,11 @@ export function AuthScreenLayout({ heading, subheading, children }: Props) {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: spacing.xl + bottom }]} keyboardShouldPersistTaps="handled">
-        <Cover
-          source={images.coverHero}
-          style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
+        <HeroScene style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
           <Image source={images.logo} style={styles.logo} accessibilityLabel="Logo TripMate" />
           <Text style={styles.brand}>TripMate</Text>
           <Text style={styles.tagline}>Lịch theo ngày và chi phí cho chuyến đi tự túc</Text>
-        </Cover>
+        </HeroScene>
         <View style={styles.card}>
           <Text style={styles.heading}>{heading}</Text>
           {subheading ? <Text style={styles.subheading}>{subheading}</Text> : null}
@@ -40,8 +38,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   hero: {
-    minHeight: 320,
-    backgroundColor: colors.navy,
+    minHeight: 360,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'flex-end',
     paddingHorizontal: spacing.lg,
@@ -51,7 +49,7 @@ const styles = StyleSheet.create({
   },
   logo: { width: 72, height: 72 },
   brand: { fontSize: fontSize.display, fontWeight: '800', color: colors.onPrimary, marginTop: spacing.sm },
-  tagline: { fontSize: fontSize.small, color: colors.onNavyMuted, marginTop: spacing.xs, textAlign: 'center' },
+  tagline: { fontSize: fontSize.small, color: colors.onDarkMuted, marginTop: spacing.xs, textAlign: 'center' },
   card: {
     marginHorizontal: spacing.md,
     marginTop: -spacing.lg,

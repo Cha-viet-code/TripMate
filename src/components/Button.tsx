@@ -1,8 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { IconName } from '../assets/images';
-import { colors, fontSize, radius, size, spacing } from '../theme';
+import { colors, fontSize, gradient, radius, size, spacing } from '../theme';
 import { Icon } from './Icon';
+import { PressableScale } from './PressableScale';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'text';
 
@@ -28,18 +29,17 @@ const LABEL_COLOR: Record<Variant, string> = {
 export function Button({ label, onPress, variant = 'primary', icon, disabled, loading, flex, testID }: Props) {
   const isDisabled = disabled || loading;
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         styles[variant],
         flex && styles.flex,
-        pressed && styles.pressed,
         isDisabled && styles.disabled,
       ]}>
       {loading ? (
@@ -50,7 +50,7 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
           <Text style={[styles.label, { color: LABEL_COLOR[variant] }]}>{label}</Text>
         </>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -64,12 +64,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: colors.primary },
+  primary: gradient('sunset'),
   secondary: { backgroundColor: colors.primaryTint },
   danger: { backgroundColor: colors.dangerSurface },
   text: { backgroundColor: 'transparent', minHeight: 48 },
   flex: { flex: 1 },
-  pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
   label: { fontSize: fontSize.body, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
 });

@@ -10,5 +10,5 @@ export function StatusBarStrip() {
 }
 
 const styles = StyleSheet.create({
-  strip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.primary },
+  strip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.heroTop },
 });

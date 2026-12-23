@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
-import { covers } from '../../assets/images';
+import { coverFor } from '../../assets/images';
 import { Cover } from '../../components/Cover';
 import { Icon } from '../../components/Icon';
 import { LoadingView } from '../../components/LoadingView';
@@ -11,9 +11,8 @@ import { StatusBarStrip } from '../../components/StatusBarStrip';
 import { StatusBanner } from '../../components/StatusBanner';
 import { SyncBadge } from '../../components/SyncBadge';
 import { formatDateRange } from '../../lib/format';
-import { tripKind } from '../../lib/packing';
 import type { TripScreenProps, TripTabParamList } from '../../navigation/types';
-import { colors, fontSize, radius, shadow, spacing } from '../../theme';
+import { colors, fontSize, gradient, radius, shadow, spacing } from '../../theme';
 import { useUid } from '../auth/AuthContext';
 import { ScheduleScreen } from '../itinerary/ScheduleScreen';
 import { ExpensesScreen } from '../expenses/ExpensesScreen';
@@ -90,7 +89,7 @@ export function TripDetailScreen({ navigation, route }: TripScreenProps<'TripDet
   return (
     <TripDetailContext.Provider value={value}>
       <Cover
-        source={covers[tripKind(t.destination)]}
+        source={coverFor(t.destination)}
         style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <RoundButton icon="back" label="Quay lại" onPress={() => navigation.goBack()} />
         <View style={styles.headerText}>
@@ -106,7 +105,7 @@ export function TripDetailScreen({ navigation, route }: TripScreenProps<'TripDet
       <View style={styles.tabs}>
         <Tab.Navigator
           screenOptions={{
-            tabBarActiveTintColor: colors.primary,
+            tabBarActiveTintColor: colors.onPrimary,
             tabBarInactiveTintColor: colors.textMuted,
             tabBarIndicatorStyle: styles.tabIndicator,
             tabBarStyle: styles.tabBar,
@@ -128,7 +127,7 @@ export function TripDetailScreen({ navigation, route }: TripScreenProps<'TripDet
 function Meta({ icon, text }: { icon: 'pin' | 'calendar' | 'users'; text: string }) {
   return (
     <View style={styles.meta}>
-      <Icon name={icon} size={16} color={colors.primaryContainer} />
+      <Icon name={icon} size={16} color={colors.accent} />
       <Text style={styles.metaText} numberOfLines={1}>{text}</Text>
     </View>
   );
@@ -139,13 +138,13 @@ const TAB_HEIGHT = 52;
 const styles = StyleSheet.create({
   pad: { flex: 1, padding: spacing.md, gap: spacing.md, backgroundColor: colors.background },
   header: {
-    backgroundColor: colors.navy,
+    backgroundColor: colors.ink,
     paddingHorizontal: spacing.md,
     paddingBottom: TAB_HEIGHT / 2 + spacing.md,
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
   },
-  headerText: { marginTop: spacing.xl + spacing.sm, gap: spacing.sm },
+  headerText: { marginTop: 84, gap: spacing.sm },
   title: { fontSize: fontSize.display - 4, fontWeight: '800', color: colors.onPrimary },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.md, rowGap: spacing.xs },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 1, maxWidth: '100%' },
@@ -161,7 +160,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     ...shadow.raised,
   },
-  tabIndicator: { height: TAB_HEIGHT, borderRadius: radius.full, backgroundColor: colors.primaryContainer },
+  tabIndicator: { height: TAB_HEIGHT, borderRadius: radius.full, ...gradient('lagoon') },
   tabItem: { minHeight: TAB_HEIGHT, height: TAB_HEIGHT, padding: 0 },
   tabLabel: { fontSize: fontSize.caption, fontWeight: '700', textTransform: 'none', margin: 0 },
 });
