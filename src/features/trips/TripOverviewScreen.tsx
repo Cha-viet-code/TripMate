@@ -14,7 +14,7 @@ import { balance, totalSpent } from '../../lib/money';
 import { dayProgress } from '../../lib/progress';
 import type { IconName } from '../../assets/images';
 import type { TripTabScreenProps } from '../../navigation/types';
-import { colors, fontSize, radius, shadow, spacing } from '../../theme';
+import { colors, fontSize, hues, radius, spacing, type Hue } from '../../theme';
 import { BudgetSummary } from '../expenses/BudgetSummary';
 import { cancelTripReminders } from '../reminders/reminderService';
 import { ReminderCard } from '../reminders/ReminderCard';
@@ -66,12 +66,12 @@ export function TripOverviewScreen({ navigation }: TripTabScreenProps<'Overview'
       {fromCache ? <StatusBanner kind="warning" message={OFFLINE_NOTICE} /> : null}
 
       <View style={styles.stats}>
-        <Stat icon="calendar" label="Số ngày" value={String(dates.length)} />
-        <Stat icon="users" label="Số người" value={String(trip.travelerCount)} />
-        <Stat icon="check" label="Hoạt động" value={activities ? `${allDone}/${activities.length}` : '…'} />
+        <Stat icon="calendar" hue="coral" label="Số ngày" value={String(dates.length)} />
+        <Stat icon="users" hue="violet" label="Số người" value={String(trip.travelerCount)} />
+        <Stat icon="check" hue="leaf" label="Hoạt động" value={activities ? `${allDone}/${activities.length}` : '…'} />
       </View>
 
-      <Card title="Thông tin chuyến" icon="pin">
+      <Card title="Thông tin chuyến" icon="pin" hue="pink">
         <Row label="Điểm đến" value={trip.destination} />
         <Row label="Thời gian" value={`${formatDateRange(trip.startDate, trip.endDate)} (${dates.length} ngày)`} />
         <Row label="Số người" value={`${trip.travelerCount} người`} />
@@ -80,6 +80,7 @@ export function TripOverviewScreen({ navigation }: TripTabScreenProps<'Overview'
 
       <Card
         icon="clock"
+        hue="sky"
         title={focusDate ? `${isToday ? 'Hôm nay' : 'Ngày đầu'} · ${formatDate(focusDate)}` : 'Tiến độ'}
         aside={progress && progress.total > 0 ? `${Math.round((progress.done / progress.total) * 100)}%` : undefined}>
         {progress && focusDate ? (
@@ -139,12 +140,15 @@ export function TripOverviewScreen({ navigation }: TripTabScreenProps<'Overview'
   );
 }
 
-function Stat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+function Stat({ icon, hue, label, value }: { icon: IconName; hue: Hue; label: string; value: string }) {
+  const c = hues[hue];
   return (
-    <View style={styles.stat}>
-      <Icon name={icon} />
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+    <View style={[styles.stat, { backgroundColor: c.soft }]}>
+      <View style={[styles.statIcon, { backgroundColor: c.solid }]}>
+        <Icon name={icon} color={c.onSolid} />
+      </View>
+      <Text style={[styles.statValue, { color: c.ink }]}>{value}</Text>
+      <Text style={[styles.statLabel, { color: c.ink }]}>{label}</Text>
     </View>
   );
 }
@@ -163,15 +167,14 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: spacing.sm },
   stat: {
     flex: 1,
-    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     paddingVertical: spacing.md,
     alignItems: 'center',
     gap: 2,
-    ...shadow.card,
   },
-  statValue: { fontSize: fontSize.title, fontWeight: '800', color: colors.navy },
-  statLabel: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: '600' },
+  statIcon: { width: 40, height: 40, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  statValue: { fontSize: fontSize.title, fontWeight: '800' },
+  statLabel: { fontSize: fontSize.caption, fontWeight: '600' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowLabel: { fontSize: fontSize.small, color: colors.textMuted },
@@ -182,8 +185,8 @@ const styles = StyleSheet.create({
   time: {
     fontSize: fontSize.caption,
     fontWeight: '700',
-    color: colors.primary,
-    backgroundColor: colors.primarySoft,
+    color: hues.sky.ink,
+    backgroundColor: hues.sky.soft,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.full,

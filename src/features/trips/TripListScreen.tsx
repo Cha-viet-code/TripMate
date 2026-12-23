@@ -1,22 +1,23 @@
 import React, { useMemo } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from '../../components/Cover';
 import { EmptyState } from '../../components/EmptyState';
-import { covers, images, type IconName } from '../../assets/images';
+import { coverFor, images, type IconName } from '../../assets/images';
+import { HeroScene } from '../../components/HeroScene';
 import { Fab } from '../../components/Fab';
 import { Icon } from '../../components/Icon';
 import { LoadingView } from '../../components/LoadingView';
+import { PressableScale } from '../../components/PressableScale';
 import { RoundButton } from '../../components/RoundButton';
 import { StatusBarStrip } from '../../components/StatusBarStrip';
 import { StatusBanner } from '../../components/StatusBanner';
 import { TripCard } from '../../components/TripCard';
 import { todayInVietnam } from '../../lib/dates';
-import { tripKind } from '../../lib/packing';
 import { FEATURED_DESTINATIONS } from '../../lib/presets';
 import { sortByPhase } from '../../lib/tripPhase';
 import type { TripScreenProps } from '../../navigation/types';
-import { colors, eyebrow, fontSize, radius, shadow, spacing } from '../../theme';
+import { colors, eyebrow, fontSize, gradient, hues, radius, shadow, spacing, type Hue } from '../../theme';
 import { useAuth, useUid } from '../auth/AuthContext';
 import { signOut } from '../auth/authRepository';
 import { useActiveTrips } from './hooks';
@@ -50,7 +51,7 @@ export function TripListScreen({ navigation }: TripScreenProps<'TripList'>) {
         keyExtractor={t => t.id}
         ListHeaderComponent={
           <>
-            <Cover source={images.coverHero} style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
+            <HeroScene style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
               <View style={styles.heroTop}>
                 <RoundButton icon="logout" label="Đăng xuất" onPress={() => signOut()} />
               </View>
@@ -63,22 +64,22 @@ export function TripListScreen({ navigation }: TripScreenProps<'TripList'>) {
                   {count > 0 ? `Bạn có ${count} chuyến đi` : 'Lịch trình, chi phí, hành lý ở cùng một nơi'}
                 </Text>
               </View>
-            </Cover>
+            </HeroScene>
 
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Lên kế hoạch chuyến mới: điểm đến, ngày đi, số người"
               onPress={() => create()}
-              style={({ pressed }) => [styles.planner, pressed && styles.pressed]}>
-              <PlannerItem icon="pin" label="Điểm đến" />
+              style={styles.planner}>
+              <PlannerItem icon="pin" hue="coral" label="Điểm đến" />
               <View style={styles.plannerDivider} />
-              <PlannerItem icon="calendar" label="Ngày đi" />
+              <PlannerItem icon="calendar" hue="mango" label="Ngày đi" />
               <View style={styles.plannerDivider} />
-              <PlannerItem icon="users" label="Số người" />
+              <PlannerItem icon="users" hue="violet" label="Số người" />
               <View style={styles.plannerGo}>
                 <Icon name="forward" color={colors.onPrimary} size={22} />
               </View>
-            </Pressable>
+            </PressableScale>
 
             <View style={styles.sectionHead}>
               <Text style={eyebrow}>Gợi ý điểm đến</Text>
@@ -86,17 +87,17 @@ export function TripListScreen({ navigation }: TripScreenProps<'TripList'>) {
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.destinations}>
               {FEATURED_DESTINATIONS.map(d => (
-                <Pressable
+                <PressableScale
                   key={d.name}
                   accessibilityRole="button"
                   accessibilityLabel={`Tạo chuyến đi ${d.name}`}
                   onPress={() => create(d.name)}
-                  style={({ pressed }) => pressed && styles.pressed}>
-                  <Cover source={covers[tripKind(d.name)]} style={styles.destination}>
+                  style={styles.destinationShadow}>
+                  <Cover source={coverFor(d.name)} style={styles.destination}>
                     <Text style={styles.destinationName}>{d.name}</Text>
                     <Text style={styles.destinationText} numberOfLines={2}>{d.blurb}</Text>
                   </Cover>
-                </Pressable>
+                </PressableScale>
               ))}
             </ScrollView>
 
@@ -139,34 +140,35 @@ export function TripListScreen({ navigation }: TripScreenProps<'TripList'>) {
   );
 }
 
-function PlannerItem({ icon, label }: { icon: IconName; label: string }) {
+function PlannerItem({ icon, hue, label }: { icon: IconName; hue: Hue; label: string }) {
   return (
     <View style={styles.plannerItem}>
-      <Icon name={icon} />
+      <View style={[styles.plannerIcon, { backgroundColor: hues[hue].solid }]}>
+        <Icon name={icon} size={18} color={hues[hue].onSolid} />
+      </View>
       <Text style={styles.plannerText} numberOfLines={1}>{label}</Text>
     </View>
   );
 }
 
-const PLANNER_HEIGHT = 76;
+const PLANNER_HEIGHT = 84;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   pad: { paddingHorizontal: spacing.md },
-  pressed: { opacity: 0.9 },
   hero: {
-    minHeight: 320,
+    minHeight: 372,
     paddingHorizontal: spacing.lg,
     paddingBottom: PLANNER_HEIGHT / 2 + spacing.lg,
     justifyContent: 'space-between',
-    backgroundColor: colors.navy,
+    backgroundColor: colors.ink,
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
   },
   heroTop: { alignItems: 'flex-end' },
   hello: { fontSize: fontSize.body, fontWeight: '600', color: colors.onPrimary, marginBottom: spacing.xs },
   heroTitle: { fontSize: fontSize.display, lineHeight: 38, fontWeight: '800', color: colors.onPrimary },
-  heroText: { fontSize: fontSize.small, color: colors.onNavyMuted, marginTop: spacing.sm },
+  heroText: { fontSize: fontSize.small, color: colors.onDarkMuted, marginTop: spacing.sm },
   planner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -179,6 +181,7 @@ const styles = StyleSheet.create({
     ...shadow.raised,
   },
   plannerItem: { flex: 1, alignItems: 'center', gap: spacing.xs },
+  plannerIcon: { width: 34, height: 34, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   plannerText: { fontSize: fontSize.caption, fontWeight: '600', color: colors.text },
   plannerDivider: { width: 1, height: 32, backgroundColor: colors.border },
   plannerGo: {
@@ -186,21 +189,22 @@ const styles = StyleSheet.create({
     height: 52,
     marginLeft: spacing.xs,
     borderRadius: radius.full,
-    backgroundColor: colors.primary,
+    ...gradient('sunset'),
     alignItems: 'center',
     justifyContent: 'center',
   },
   sectionHead: { paddingHorizontal: spacing.md, marginTop: spacing.lg, marginBottom: spacing.md, gap: 2 },
   sectionTitle: { fontSize: fontSize.title, fontWeight: '800', color: colors.text },
   destinations: { paddingHorizontal: spacing.md, gap: spacing.sm + 4, paddingBottom: spacing.md },
+  destinationShadow: { borderRadius: radius.lg, ...shadow.raised },
   destination: {
-    width: 148,
-    height: 184,
+    width: 160,
+    height: 204,
     padding: spacing.md,
     justifyContent: 'flex-end',
     borderRadius: radius.lg,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.ink,
   },
   destinationName: { fontSize: fontSize.subtitle, fontWeight: '800', color: colors.onPrimary },
-  destinationText: { fontSize: fontSize.caption, color: colors.onNavyMuted, marginTop: 2 },
+  destinationText: { fontSize: fontSize.caption, color: colors.onDarkMuted, marginTop: 2 },
 });

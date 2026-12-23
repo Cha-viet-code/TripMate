@@ -1,5 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
-import type { TripKind } from '../lib/packing';
+import { coverKey, type CoverKey } from '../lib/coverKey';
 
 /** Ảnh tĩnh của app, xuất từ design/art.mjs bằng `npm run assets`. */
 export const images = {
@@ -11,12 +11,24 @@ export const images = {
   coverHero: require('./images/cover-hero.png') as ImageSourcePropType,
 };
 
-/** Ảnh bìa theo kiểu chuyến (biển, núi, thành phố). */
-export const covers: Record<TripKind, ImageSourcePropType> = {
+/** Ảnh rời chuyển động trên đầu trang. */
+export const sprites = {
+  cloud: require('./images/sprite-cloud.png') as ImageSourcePropType,
+  balloon: require('./images/sprite-balloon.png') as ImageSourcePropType,
+  plane: require('./images/sprite-plane.png') as ImageSourcePropType,
+};
+
+const covers: Record<CoverKey, ImageSourcePropType> = {
   bien: require('./images/cover-sea.png') as ImageSourcePropType,
   nui: require('./images/cover-mountain.png') as ImageSourcePropType,
   thanh_pho: require('./images/cover-city.png') as ImageSourcePropType,
+  da_nang: require('./images/cover-danang.png') as ImageSourcePropType,
+  da_lat: require('./images/cover-dalat.png') as ImageSourcePropType,
+  hue: require('./images/cover-hue.png') as ImageSourcePropType,
 };
+
+/** Ảnh bìa của điểm đến: tranh riêng nếu có, không thì theo kiểu biển, núi, thành phố. */
+export const coverFor = (destination: string): ImageSourcePropType => covers[coverKey(destination)];
 
 /** Icon nét trắng 24×24, đổi màu bằng tintColor (xem components/Icon). */
 export const icons = {

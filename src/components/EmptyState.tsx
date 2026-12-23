@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-n
 import { Button } from './Button';
 import type { IconName } from '../assets/images';
 import { Icon } from './Icon';
-import { colors, fontSize, radius, spacing } from '../theme';
+import { colors, fontSize, hues, radius, spacing } from '../theme';
 
 interface Props {
   /** Dòng đậm phía trên (tùy chọn). */
@@ -24,7 +24,7 @@ export function EmptyState({ title, message, icon = 'suitcase', image, actionLab
         <Image source={image} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
       ) : (
         <View style={styles.circle}>
-          <Icon name={icon} size={34} />
+          <Icon name={icon} size={34} color={hues.mango.ink} />
         </View>
       )}
       {title ? <Text style={styles.title}>{title}</Text> : null}
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: hues.mango.soft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,

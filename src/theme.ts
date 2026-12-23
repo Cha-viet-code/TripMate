@@ -1,41 +1,91 @@
 /**
  * Hằng số giao diện duy nhất của app. Chỉ dùng giá trị từ đây.
  *
- * Bảng màu (Color Hunt 1B365D · 005A9C · 60C1E5 · A0E0EF):
- * - navy    #1B365D: thanh đầu, tiêu đề, chữ chính.
- * - primary #005A9C: nút chính, liên kết, tab đang chọn.
- * - sky     #60C1E5: điểm nhấn trang trí (thanh tiến độ, chấm ngày). Không dùng làm màu chữ trên nền trắng.
- * - mist    #A0E0EF: nền nhạt cho chip, nhãn, nút phụ.
+ * Phong cách "hoàng hôn nhiệt đới":
+ * - teal là màu cấu trúc: liên kết, tab, lựa chọn đang bật.
+ * - gradients.sunset (cam → hồng) dành cho hành động chính.
+ * - hues là bảy tông màu mang nghĩa: mỗi ngày, danh mục chi, nhóm đồ, thành viên một tông.
+ * Các cặp chữ/nền được kiểm độ tương phản trong __tests__/unit/theme.test.ts.
  */
 export const colors = {
-  navy: '#1B365D',
-  primary: '#005A9C',
+  /** Màu đậm nhất: tiêu đề, chữ trên nền màu sáng. */
+  ink: '#0E2E33',
+  primary: '#00796F',
   onPrimary: '#FFFFFF',
-  accent: '#60C1E5',
-  primaryContainer: '#A0E0EF',
-  /** Nền rất nhạt pha từ mist, dùng cho chip chưa chọn, ô thông tin. */
-  primarySoft: '#E6F6FB',
-  /** Lớp phủ navy trên ảnh cho nút tròn và nhãn. */
-  scrim: 'rgba(27, 54, 93, 0.55)',
-  /** Nền nút phụ: đủ đậm để nổi trên cả thẻ trắng lẫn nền trang. */
-  primaryTint: '#CDECF6',
-  /** Chữ mờ trên nền navy. */
-  onNavyMuted: '#B9D7EC',
+  accent: '#FFB81C',
+  primaryContainer: '#BFF0E4',
+  /** Nền rất nhạt cho ô thông tin, đường ray thanh tiến độ. */
+  primarySoft: '#E0F7F0',
+  /** Lớp phủ trên ảnh cho nút tròn. */
+  scrim: 'rgba(20, 10, 40, 0.42)',
+  /** Nền mờ sau hộp thoại. */
+  backdrop: 'rgba(14, 46, 51, 0.6)',
+  /** Nền nút phụ. */
+  primaryTint: '#D8F6ED',
+  /** Chữ phụ trên ảnh và nền đậm. */
+  onDarkMuted: '#FFE9DC',
+  /** Đỉnh trời của ảnh đầu trang, dùng cho dải sau thanh trạng thái. */
+  heroTop: '#43206A',
 
-  background: '#EAF5FA',
+  background: '#F0FBF7',
   /** Nền thẻ. */
   surface: '#FFFFFF',
-  text: '#1B365D',
-  textMuted: '#5B6E86',
-  border: '#D5E4EE',
+  text: '#0E2E33',
+  textMuted: '#4C686B',
+  border: '#CBE5DD',
 
-  danger: '#B3261E',
-  dangerSurface: '#FCE9E7',
-  success: '#1E7A4C',
-  successSurface: '#DDF3E7',
-  warning: '#8A5A00',
-  warningSurface: '#FFF3D6',
+  danger: '#B3122B',
+  dangerSurface: '#FFE3E6',
+  success: '#1B7A3A',
+  successSurface: '#DAF5DF',
+  warning: '#7A4B00',
+  warningSurface: '#FFF0C7',
 } as const;
+
+export interface HueColors {
+  /** Nền đậm (vòng icon, ngày đang chọn, thanh biểu đồ). */
+  solid: string;
+  onSolid: string;
+  /** Nền nhạt (chip, ô số liệu). */
+  soft: string;
+  /** Chữ trên `soft` hoặc trên nền trắng. */
+  ink: string;
+}
+
+export const hues = {
+  teal: { solid: '#00796F', onSolid: '#FFFFFF', soft: '#D3F5EA', ink: '#005E56' },
+  coral: { solid: '#D0460F', onSolid: '#FFFFFF', soft: '#FFE4D6', ink: '#9C3205' },
+  mango: { solid: '#FFB81C', onSolid: '#3D2600', soft: '#FFF0C7', ink: '#7A4B00' },
+  sky: { solid: '#0A74BC', onSolid: '#FFFFFF', soft: '#DAF0FF', ink: '#07588C' },
+  violet: { solid: '#7443DB', onSolid: '#FFFFFF', soft: '#ECE4FF', ink: '#5A2EB8' },
+  leaf: { solid: '#1E7F3C', onSolid: '#FFFFFF', soft: '#DDF6E1', ink: '#1A6B33' },
+  pink: { solid: '#CC2475', onSolid: '#FFFFFF', soft: '#FFE0EE', ink: '#A01560' },
+} as const satisfies Record<string, HueColors>;
+
+export type Hue = keyof typeof hues;
+
+/** Thứ tự xoay vòng: hai tông cạnh nhau luôn khác hẳn nhau. */
+const HUE_CYCLE: readonly Hue[] = ['coral', 'sky', 'mango', 'violet', 'leaf', 'pink', 'teal'];
+
+/** Tông màu theo thứ tự (ngày thứ mấy, thành viên thứ mấy…). */
+export const hueAt = (index: number): HueColors => hues[HUE_CYCLE[Math.max(0, index) % HUE_CYCLE.length]];
+
+/** Hai đầu của mỗi dải màu; chữ đặt trên phải đọc được ở cả hai đầu. */
+export const gradientStops = {
+  sunset: ['#D0460F', '#CC2475'],
+  lagoon: ['#00796F', '#0A6CB0'],
+  orchid: ['#5B35C4', '#B3266B'],
+  mango: ['#FFC93C', '#FFA62B'],
+  crimson: ['#B3122B', '#8E1A5C'],
+} as const;
+
+export type Gradient = keyof typeof gradientStops;
+
+/** Nền chuyển màu; `backgroundColor` là màu dự phòng. */
+export const gradient = (name: Gradient) => ({
+  backgroundColor: gradientStops[name][0],
+  backgroundImage: `linear-gradient(110deg, ${gradientStops[name][0]}, ${gradientStops[name][1]})`,
+});
 
 /** Lưới 8, lưới phụ 4. */
 export const spacing = {
@@ -74,14 +124,14 @@ export const size = {
 /** Đổ bóng nhẹ cho thẻ (iOS dùng shadow, Android dùng elevation). */
 export const shadow = {
   card: {
-    shadowColor: colors.navy,
+    shadowColor: colors.ink,
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: colors.navy,
+    shadowColor: colors.ink,
     shadowOpacity: 0.2,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },

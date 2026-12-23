@@ -1,15 +1,17 @@
 import React from 'react';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
+import { Icon } from '../../components/Icon';
 import { LoadingView } from '../../components/LoadingView';
 import { useBottomInset } from '../../components/useBottomInset';
 import { StatusBanner } from '../../components/StatusBanner';
 import { formatVnd } from '../../lib/format';
 import { settle } from '../../lib/split';
 import type { TripScreenProps } from '../../navigation/types';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fontSize, hues, radius, spacing } from '../../theme';
 import { useUid } from '../auth/AuthContext';
 import { useExpenses, useTrip } from '../trips/hooks';
 
@@ -62,12 +64,15 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
         />
       ) : null}
 
-      <Card icon="wallet" title="Cần chuyển tiền">
+      <Card icon="wallet" hue="coral" title="Cần chuyển tiền">
         {s.transfers.length === 0 ? (
           <Text style={styles.muted}>Mọi người đã cân bằng, không ai nợ ai.</Text>
         ) : (
           s.transfers.map(t => (
             <View key={`${t.from}-${t.to}`} style={styles.transfer}>
+              <Avatar name={t.from} index={members.indexOf(t.from)} />
+              <Icon name="forward" size={16} color={colors.textMuted} />
+              <Avatar name={t.to} index={members.indexOf(t.to)} />
               <Text style={styles.transferText}>
                 <Text style={styles.bold}>{t.from}</Text> chuyển cho <Text style={styles.bold}>{t.to}</Text>
               </Text>
@@ -77,7 +82,7 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
         )}
       </Card>
 
-      <Card icon="users" title="Từng thành viên">
+      <Card icon="users" hue="violet" title="Từng thành viên">
         <View style={styles.headRow}>
           <Text style={[styles.cell, styles.headText, styles.nameCell]}>Tên</Text>
           <Text style={[styles.cell, styles.headText]}>Đã trả</Text>
@@ -86,7 +91,10 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
         </View>
         {s.balances.map(b => (
           <View key={b.name} style={styles.row}>
-            <Text style={[styles.cell, styles.nameCell, styles.bold]} numberOfLines={1}>{b.name}</Text>
+            <View style={[styles.nameCell, styles.member]}>
+              <Avatar name={b.name} index={members.indexOf(b.name)} size={24} />
+              <Text style={[styles.memberName, styles.bold]} numberOfLines={1}>{b.name}</Text>
+            </View>
             <Text style={styles.cell}>{formatVnd(b.paid)}</Text>
             <Text style={styles.cell}>{formatVnd(b.share)}</Text>
             <Text style={[styles.cell, b.net > 0 ? styles.plus : b.net < 0 ? styles.minus : null]}>
@@ -110,18 +118,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: hues.coral.soft,
     borderRadius: radius.md,
     padding: spacing.sm + 4,
   },
-  transferText: { flex: 1, fontSize: fontSize.body, color: colors.text },
+  transferText: { flex: 1, fontSize: fontSize.small, color: colors.text },
   bold: { fontWeight: '700', color: colors.text },
-  amount: { fontSize: fontSize.body, fontWeight: '800', color: colors.primary },
+  amount: { fontSize: fontSize.body, fontWeight: '800', color: hues.coral.ink },
   headRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: spacing.xs },
   headText: { color: colors.textMuted, fontWeight: '700' },
-  row: { flexDirection: 'row', paddingVertical: spacing.xs + 2 },
+  member: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  memberName: { flexShrink: 1, fontSize: fontSize.caption },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.xs + 2 },
   cell: { flex: 1, fontSize: fontSize.caption, color: colors.text },
-  nameCell: { flex: 0.8 },
+  nameCell: { flex: 1.1 },
   plus: { color: colors.success, fontWeight: '700' },
   minus: { color: colors.danger, fontWeight: '700' },
 });

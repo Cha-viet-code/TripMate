@@ -58,7 +58,7 @@ async function renderAll() {
         c.width = j.w; c.height = j.h;
         const g = c.getContext('2d');
         g.imageSmoothingQuality = 'high';
-        if (j.opaque) { g.fillStyle = '#1B365D'; g.fillRect(0, 0, j.w, j.h); }
+        if (j.opaque) { g.fillStyle = '#E8408F'; g.fillRect(0, 0, j.w, j.h); }
         g.drawImage(img, 0, 0, j.w, j.h);
         return c.toDataURL('image/png').split(',')[1];
       })).then(r => { document.body.textContent = 'PNG[' + r.join(',') + ']PNG'; });
@@ -111,7 +111,13 @@ const IMAGES = {
   'cover-sea': [art.coverSea, 360, 220],
   'cover-mountain': [art.coverMountain, 360, 220],
   'cover-city': [art.coverCity, 360, 220],
+  'cover-danang': [art.coverDaNang, 360, 220],
+  'cover-dalat': [art.coverDaLat, 360, 220],
+  'cover-hue': [art.coverHue, 360, 220],
   'cover-hero': [art.coverHero, 360, 220],
+  'sprite-cloud': [art.spriteCloud, 120, 44],
+  'sprite-balloon': [art.spriteBalloon, 96, 132],
+  'sprite-plane': [art.spritePlane, 120, 60],
 };
 for (const [name, [svg, w, h]] of Object.entries(IMAGES)) {
   for (const scale of [1, 2, 3]) {

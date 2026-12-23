@@ -1,20 +1,22 @@
 import React from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../components/EmptyState';
-import { images, type IconName } from '../../assets/images';
+import { images } from '../../assets/images';
 import { Fab } from '../../components/Fab';
 import { Icon } from '../../components/Icon';
 import { useBottomInset } from '../../components/useBottomInset';
 import { LoadingView } from '../../components/LoadingView';
+import { PressableScale } from '../../components/PressableScale';
 import { StatusBanner } from '../../components/StatusBanner';
 import { SyncBadge } from '../../components/SyncBadge';
 import { weekdayShort } from '../../lib/dates';
 import { formatDate, formatVnd } from '../../lib/format';
 import { CATEGORY_LABELS } from '../../lib/validation';
 import type { TripTabScreenProps } from '../../navigation/types';
-import type { Expense, ExpenseCategory } from '../../types/domain';
+import type { Expense } from '../../types/domain';
 import { colors, eyebrow, fontSize, radius, shadow, spacing } from '../../theme';
 import { BudgetSummary } from './BudgetSummary';
+import { CATEGORY_STYLE } from './categoryStyle';
 import { CategoryChart } from './CategoryChart';
 import { Button } from '../../components/Button';
 import { useTripDetail } from '../trips/TripDetailContext';
@@ -116,23 +118,16 @@ function buildRows(expenses: Expense[]): Row[] {
   return rows;
 }
 
-const CATEGORY_ICON: Record<ExpenseCategory, IconName> = {
-  an_uong: 'food',
-  di_chuyen: 'car',
-  luu_tru: 'bed',
-  tham_quan: 'camera',
-  khac: 'tag',
-};
-
 function ExpenseRow({ expense, onPress }: { expense: Expense; onPress: () => void }) {
+  const { icon, hue } = CATEGORY_STYLE[expense.category];
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`Sửa khoản chi ${expense.title}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={styles.icon}>
-        <Icon name={CATEGORY_ICON[expense.category]} size={22} />
+      style={styles.row}>
+      <View style={[styles.icon, { backgroundColor: hue.solid }]}>
+        <Icon name={icon} size={22} color={hue.onSolid} />
       </View>
       <View style={styles.rowMain}>
         <Text style={styles.title} numberOfLines={1}>{expense.title}</Text>
@@ -145,7 +140,7 @@ function ExpenseRow({ expense, onPress }: { expense: Expense; onPress: () => voi
         <Text style={styles.amount}>{formatVnd(expense.amountVnd)}</Text>
         {expense.pending ? <SyncBadge /> : null}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -171,12 +166,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     ...shadow.card,
   },
-  pressed: { opacity: 0.88 },
   icon: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -184,5 +177,5 @@ const styles = StyleSheet.create({
   rowEnd: { alignItems: 'flex-end', gap: spacing.xs },
   title: { fontSize: fontSize.body, color: colors.text, fontWeight: '600' },
   meta: { fontSize: fontSize.caption, color: colors.textMuted },
-  amount: { fontSize: fontSize.body, color: colors.navy, fontWeight: '800' },
+  amount: { fontSize: fontSize.body, color: colors.ink, fontWeight: '800' },
 });

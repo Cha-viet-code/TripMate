@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   value: { flex: 1, fontSize: fontSize.body, color: colors.text },
   placeholder: { color: colors.textMuted },
   error: { color: colors.danger, fontSize: fontSize.caption, marginTop: spacing.xs },
-  backdrop: { flex: 1, backgroundColor: 'rgba(27, 54, 93, 0.4)' },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing, touchTarget } from '../theme';
+import { colors, fontSize, hues, radius, spacing, touchTarget } from '../theme';
 
 type Kind = 'info' | 'error' | 'warning';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const STYLE: Record<Kind, { bg: string; fg: string; glyph: string }> = {
-  info: { bg: colors.primarySoft, fg: colors.primary, glyph: 'i' },
+  info: { bg: hues.sky.soft, fg: hues.sky.ink, glyph: 'i' },
   warning: { bg: colors.warningSurface, fg: colors.warning, glyph: '!' },
   error: { bg: colors.dangerSurface, fg: colors.danger, glyph: '!' },
 };
