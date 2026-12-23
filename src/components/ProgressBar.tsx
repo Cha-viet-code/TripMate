@@ -22,6 +22,6 @@ export function ProgressBar({ percent, color = colors.accent, trackColor = color
 }
 
 const styles = StyleSheet.create({
-  track: { height: 8, borderRadius: radius.full, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: radius.full },
+  track: { height: 10, borderRadius: radius.full, overflow: 'hidden' },
+  fill: { height: 10, borderRadius: radius.full },
 });

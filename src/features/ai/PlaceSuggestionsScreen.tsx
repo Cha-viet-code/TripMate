@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { Icon } from '../../components/Icon';
 import { LoadingView } from '../../components/LoadingView';
 import { MultiChipGroup } from '../../components/MultiChipGroup';
+import { useBottomInset } from '../../components/useBottomInset';
 import { StatusBanner } from '../../components/StatusBanner';
 import { enumerateDates } from '../../lib/dates';
 import { formatVnd } from '../../lib/format';
@@ -28,6 +30,7 @@ const toValues = (labels: string[]) =>
 export function PlaceSuggestionsScreen({ navigation, route }: TripScreenProps<'PlaceSuggestions'>) {
   const { tripId, date } = route.params;
   const uid = useUid();
+  const bottom = useBottomInset();
   const trip = useTrip(uid, tripId);
   const activities = useActivities(uid, tripId);
   const [interests, setInterests] = useState<string[]>([]);
@@ -79,11 +82,11 @@ export function PlaceSuggestionsScreen({ navigation, route }: TripScreenProps<'P
     });
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Card title={`Gợi ý ở ${t.destination}`} aside={`${days} ngày · ${t.travelerCount} người`}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottom }]}>
+      <Card icon="sparkle" title={`Gợi ý ở ${t.destination}`} aside={`${days} ngày · ${t.travelerCount} người`}>
         <Text style={styles.muted}>Chọn điều bạn thích (có thể bỏ trống), AI sẽ đề xuất địa điểm phù hợp.</Text>
         <MultiChipGroup accessibilityLabel="Sở thích" options={LABELS} selected={interests} onChange={setInterests} />
-        <Button label={places.length > 0 ? 'Gợi ý lại' : '✨ Gợi ý bằng AI'} onPress={ask} loading={loading} />
+        <Button icon="sparkle" label={places.length > 0 ? 'Gợi ý lại' : 'Gợi ý bằng AI'} onPress={ask} loading={loading} />
       </Card>
 
       {error ? <StatusBanner kind="error" message={error} actionLabel="Thử lại" onAction={ask} /> : null}
@@ -95,7 +98,12 @@ export function PlaceSuggestionsScreen({ navigation, route }: TripScreenProps<'P
             <Text style={styles.name}>{p.name}</Text>
             <Text style={styles.slot}>{TIME_SLOT_LABELS[p.bestTime]}</Text>
           </View>
-          {p.area ? <Text style={styles.area}>📍 {p.area}</Text> : null}
+          {p.area ? (
+            <View style={styles.areaRow}>
+              <Icon name="pin" size={16} />
+              <Text style={styles.area}>{p.area}</Text>
+            </View>
+          ) : null}
           {p.description ? <Text style={styles.desc}>{p.description}</Text> : null}
           <Text style={styles.cost}>
             {p.estimatedCostVnd > 0 ? `Khoảng ${formatVnd(p.estimatedCostVnd)}/người` : 'Miễn phí hoặc tùy chọn'}
@@ -115,7 +123,7 @@ export function PlaceSuggestionsScreen({ navigation, route }: TripScreenProps<'P
 
 const styles = StyleSheet.create({
   pad: { padding: spacing.md },
-  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
+  content: { padding: spacing.md, gap: spacing.md },
   muted: { fontSize: fontSize.small, color: colors.textMuted },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   name: { flex: 1, fontSize: fontSize.subtitle, fontWeight: '700', color: colors.text },
@@ -129,7 +137,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     overflow: 'hidden',
   },
-  area: { fontSize: fontSize.small, color: colors.primary, fontWeight: '600' },
+  areaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  area: { fontSize: fontSize.small, color: colors.primary, fontWeight: '600', flexShrink: 1 },
   desc: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
   cost: { fontSize: fontSize.small, color: colors.textMuted },
   disclaimer: { fontSize: fontSize.caption, color: colors.textMuted, textAlign: 'center' },

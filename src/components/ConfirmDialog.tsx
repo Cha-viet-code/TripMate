@@ -35,7 +35,7 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(27,54,93,0.55)', justifyContent: 'center', padding: spacing.lg },
+  backdrop: { flex: 1, backgroundColor: 'rgba(27, 54, 93, 0.55)', justifyContent: 'center', padding: spacing.lg },
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, ...shadow.raised },
   icon: {
     width: 44,

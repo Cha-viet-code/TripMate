@@ -1,9 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { enumerateDates } from '../lib/dates';
+import { covers } from '../assets/images';
+import { enumerateDates, todayInVietnam } from '../lib/dates';
 import { formatDateRange, formatVnd } from '../lib/format';
+import { tripKind } from '../lib/packing';
+import { tripPhase, tripPhaseLabel } from '../lib/tripPhase';
 import type { Trip } from '../types/domain';
 import { colors, fontSize, radius, shadow, spacing } from '../theme';
+import { Cover } from './Cover';
+import { Icon } from './Icon';
 import { SyncBadge } from './SyncBadge';
 
 interface Props {
@@ -11,31 +16,49 @@ interface Props {
   onPress: () => void;
 }
 
+/** Thẻ chuyến: ảnh bìa theo kiểu điểm đến, trạng thái, ngày, số người và ngân sách. */
 export function TripCard({ trip, onPress }: Props) {
   const days = enumerateDates(trip.startDate, trip.endDate).length;
+  const today = todayInVietnam();
+  const past = tripPhase(trip, today) === 'past';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Mở chuyến ${trip.title}`}
+      accessibilityLabel={`Mở chuyến ${trip.title}, ${tripPhaseLabel(trip, today)}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.stripe} />
-      <View style={styles.body}>
-        <View style={styles.row}>
+      <Cover source={covers[tripKind(trip.destination)]} style={styles.cover}>
+        <View style={styles.coverTop}>
+          <Text style={[styles.phase, past && styles.phasePast]}>{tripPhaseLabel(trip, today)}</Text>
+          {trip.pending ? <SyncBadge /> : null}
+        </View>
+        <View>
           <Text style={styles.title} numberOfLines={2}>
             {trip.title}
           </Text>
-          {trip.pending ? <SyncBadge /> : null}
+          <View style={styles.line}>
+            <Icon name="pin" size={16} color={colors.primaryContainer} />
+            <Text style={styles.destination} numberOfLines={1}>
+              {trip.destination}
+            </Text>
+          </View>
         </View>
-        <Text style={styles.destination} numberOfLines={1}>
-          {trip.destination}
-        </Text>
-        <Text style={styles.dates}>
-          {formatDateRange(trip.startDate, trip.endDate)} · {days} ngày
-        </Text>
+      </Cover>
+      <View style={styles.body}>
+        <View style={styles.line}>
+          <Icon name="calendar" size={18} />
+          <Text style={styles.meta}>
+            {formatDateRange(trip.startDate, trip.endDate)} · {days} ngày
+          </Text>
+        </View>
         <View style={styles.footer}>
-          <Text style={styles.chip}>{trip.travelerCount} người</Text>
-          <Text style={styles.budget}>Ngân sách {formatVnd(trip.budgetVnd)}</Text>
+          <View style={styles.line}>
+            <Icon name="users" size={18} />
+            <Text style={styles.meta}>{trip.travelerCount} người</Text>
+          </View>
+          <Text style={styles.budget} numberOfLines={1}>
+            {trip.budgetVnd > 0 ? `Ngân sách ${formatVnd(trip.budgetVnd)}` : 'Chưa đặt ngân sách'}
+          </Text>
         </View>
       </View>
     </Pressable>
@@ -43,40 +66,26 @@ export function TripCard({ trip, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    marginBottom: spacing.md,
-    overflow: 'hidden',
-    ...shadow.card,
-  },
-  pressed: { opacity: 0.9 },
-  stripe: { width: 6, backgroundColor: colors.accent },
-  body: { flex: 1, padding: spacing.md, gap: spacing.xs },
-  row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.sm },
-  title: { fontSize: fontSize.subtitle, fontWeight: '700', color: colors.text, flexShrink: 1 },
-  destination: { fontSize: fontSize.small, color: colors.textMuted },
-  dates: { fontSize: fontSize.small, color: colors.text, marginTop: spacing.xs },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.sm,
-  },
-  chip: {
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, marginBottom: spacing.md, ...shadow.card },
+  pressed: { opacity: 0.92 },
+  cover: { height: 172, padding: spacing.md, justifyContent: 'space-between', backgroundColor: colors.navy, borderRadius: radius.lg },
+  coverTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  phase: {
     fontSize: fontSize.caption,
-    fontWeight: '600',
-    color: colors.navy,
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
+    fontWeight: '700',
+    color: colors.primary,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.xs + 1,
     borderRadius: radius.full,
     overflow: 'hidden',
   },
+  phasePast: { color: colors.textMuted },
+  title: { fontSize: fontSize.title, fontWeight: '800', color: colors.onPrimary },
+  destination: { fontSize: fontSize.small, color: colors.primaryContainer, fontWeight: '600', flexShrink: 1 },
+  body: { padding: spacing.md, gap: spacing.sm },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
+  meta: { fontSize: fontSize.small, color: colors.text, fontWeight: '500' },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   budget: { fontSize: fontSize.small, fontWeight: '700', color: colors.primary, flexShrink: 1 },
 });

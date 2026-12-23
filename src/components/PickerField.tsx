@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import type { IconName } from '../assets/images';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import {
   isoFromLocalDate,
   localDateFromIso,
@@ -16,13 +18,13 @@ interface FieldShellProps {
   label: string;
   display: string;
   placeholder: string;
-  glyph: string;
+  icon: IconName;
   error?: string;
   onPress: () => void;
 }
 
 /** Ô trông như ô nhập nhưng bấm vào để mở bộ chọn. */
-function FieldShell({ label, display, placeholder, glyph, error, onPress }: FieldShellProps) {
+function FieldShell({ label, display, placeholder, icon, error, onPress }: FieldShellProps) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
@@ -32,10 +34,10 @@ function FieldShell({ label, display, placeholder, glyph, error, onPress }: Fiel
         accessibilityHint="Mở bộ chọn"
         onPress={onPress}
         style={({ pressed }) => [styles.box, error ? styles.boxError : null, pressed && styles.pressed]}>
+        <Icon name={icon} />
         <Text style={[styles.value, !display && styles.placeholder]} numberOfLines={1}>
           {display || placeholder}
         </Text>
-        <Text style={styles.glyph}>{glyph}</Text>
       </Pressable>
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
@@ -109,7 +111,7 @@ export function DateField({ label, value, onChange, minimumDate, maximumDate, er
 
   return (
     <>
-      <FieldShell label={label} display={value ? formatDate(value) : ''} placeholder={placeholder} glyph="▦" error={error} onPress={onPress} />
+      <FieldShell label={label} display={value ? formatDate(value) : ''} placeholder={placeholder} icon="calendar" error={error} onPress={onPress} />
       {Platform.OS === 'ios' ? (
         <PickerSheet
           visible={open}
@@ -165,7 +167,7 @@ export function TimeField({ label, value, onChange, error, placeholder = 'Chọn
 
   return (
     <>
-      <FieldShell label={label} display={value} placeholder={placeholder} glyph="◷" error={error} onPress={onPress} />
+      <FieldShell label={label} display={value} placeholder={placeholder} icon="clock" error={error} onPress={onPress} />
       {Platform.OS === 'ios' ? (
         <PickerSheet
           visible={open}
@@ -200,14 +202,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.background,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm + 4,
     gap: spacing.sm,
   },
   boxError: { borderColor: colors.danger, borderWidth: 2 },
   pressed: { backgroundColor: colors.primarySoft },
   value: { flex: 1, fontSize: fontSize.body, color: colors.text },
   placeholder: { color: colors.textMuted },
-  glyph: { fontSize: fontSize.subtitle, color: colors.primary },
   error: { color: colors.danger, fontSize: fontSize.caption, marginTop: spacing.xs },
   backdrop: { flex: 1, backgroundColor: 'rgba(27, 54, 93, 0.4)' },
   sheet: {

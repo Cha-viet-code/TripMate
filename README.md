@@ -44,6 +44,8 @@ npm install
    `npx firebase login && npx firebase use --add && npx firebase deploy --only firestore:rules,firestore:indexes`
 4. **Project settings → Your apps → Add app → Android**, package `com.tripmate`. Tải `google-services.json` và đặt tại `android/app/google-services.json`. File này đã nằm trong `.gitignore`.
 5. Tạo hai tài khoản demo giả trong Authentication (không dùng email thật).
+6. **AI Logic**: bật Gemini Developer API để dùng gợi ý địa điểm.
+7. **App Check → Apps → `com.tripmate` → Manage debug tokens**: chạy bản debug, tìm dòng `Enter this debug secret` trong `adb logcat`, thêm token đó vào Console. Mỗi máy (hoặc mỗi lần cài lại app) có token riêng; không đưa token lên Git. Bản release cần đăng ký **Play Integrity** với SHA-256 của khóa ký.
 
 Không đưa khóa service account, `.env` hay file cấu hình riêng lên Git.
 
@@ -105,7 +107,7 @@ Quy ước: màn hình chỉ gọi repository; repository trả `Result<T>` và 
 ## Hạn chế đã biết
 
 - Ô ngày nhập tay dạng `dd/MM/yyyy` (chưa dùng thư viện chọn ngày). Ngày của hoạt động chọn từ danh sách ngày của chuyến.
-- Chưa có biểu tượng; mọi nút dùng nhãn chữ.
+- Biểu tượng và ảnh bìa là PNG tự vẽ từ `design/art.mjs` (xuất bằng `npm run assets`), chưa dùng thư viện icon hay ảnh chụp thật.
 - Chỉ cấu hình Android. iOS cần thêm `GoogleService-Info.plist` và `use_frameworks! :linkage => :static` trong Podfile theo hướng dẫn rnfirebase.io.
 - Rules không tự kiểm tra việc thu hẹp khoảng ngày với hoạt động đã có; ứng dụng làm việc này (U06) và cần kiểm thử thủ công ở T03.
 

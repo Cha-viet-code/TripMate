@@ -28,7 +28,7 @@ export function CategoryChart({ expenses }: Props) {
   }
   const max = rows[0].amount;
   return (
-    <Card title="Chi tiêu theo danh mục">
+    <Card icon="tag" title="Chi tiêu theo danh mục">
       {/* Thanh tổng hợp chia tỉ lệ */}
       <View style={styles.stack} accessible accessibilityLabel={rows.map(r => `${CATEGORY_LABELS[r.category]} ${r.percent}%`).join(', ')}>
         {rows.map(r => (

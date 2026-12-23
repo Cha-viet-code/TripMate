@@ -73,6 +73,7 @@ describe('Biểu đồ chi tiêu và cảnh báo ngân sách', () => {
     expect(budgetLevel(1_000_000, 1_000_000)).toBe('near');
     expect(budgetLevel(1_000_000, 1_000_001)).toBe('over');
     expect(budgetLevel(0, 0)).toBe('none');
+    expect(budgetLevel(0, 120_000)).toBe('none');
   });
 });
 
