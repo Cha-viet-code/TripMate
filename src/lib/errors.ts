@@ -6,6 +6,8 @@ export const MESSAGES = {
   tooMany: 'Thử quá nhiều lần. Vui lòng đợi một lúc rồi thử lại.',
   permission:
     'Bạn không có quyền xem nội dung này. Nếu chuyến vừa bị xóa khỏi danh sách, quay lại danh sách.',
+  lateWrite:
+    'Máy chủ đã từ chối một thay đổi bạn vừa lưu, nên dữ liệu trở về như trước. Hãy kiểm tra và nhập lại.',
   unknown: 'Đã có lỗi xảy ra. Thử lại; nếu vẫn lỗi, ghi lại mã lỗi trong log gỡ lỗi.',
 } as const;
 

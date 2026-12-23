@@ -12,7 +12,7 @@ const navTheme: Theme = {
     ...DefaultTheme.colors,
     primary: colors.primary,
     background: colors.background,
-    card: colors.navy,
+    card: colors.ink,
     text: colors.text,
     border: colors.border,
   },

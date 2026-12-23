@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
   },
   active: { backgroundColor: colors.primaryContainer, borderColor: colors.primary },
   text: { fontSize: fontSize.small, color: colors.text, fontWeight: '500' },
-  activeText: { color: colors.navy, fontWeight: '700' },
+  activeText: { color: colors.ink, fontWeight: '700' },
 });

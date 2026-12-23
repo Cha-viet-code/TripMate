@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Avatar } from './Avatar';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import { TextField } from './TextField';
 import { MAX_MEMBER_NAME, MAX_MEMBERS, normalizeMembers } from '../lib/validation';
-import { colors, fontSize, radius, spacing, touchTarget } from '../theme';
+import { colors, fontSize, hueAt, radius, spacing, touchTarget } from '../theme';
 
 interface Props {
   members: string[];
@@ -26,15 +28,16 @@ export function MemberEditor({ members, onChange, error }: Props) {
       <Text style={styles.label}>Thành viên nhóm (để chia tiền, tùy chọn)</Text>
       {members.length > 0 ? (
         <View style={styles.chips}>
-          {members.map(m => (
+          {members.map((m, i) => (
             <Pressable
               key={m}
               accessibilityRole="button"
               accessibilityLabel={`Bỏ ${m} khỏi nhóm`}
               onPress={() => onChange(members.filter(x => x !== m))}
-              style={styles.chip}>
+              style={[styles.chip, { backgroundColor: hueAt(i).soft }]}>
+              <Avatar name={m} index={i} size={28} />
               <Text style={styles.chipText}>{m}</Text>
-              <Text style={styles.remove}>×</Text>
+              <Icon name="close" size={16} color={colors.ink} />
             </Pressable>
           ))}
         </View>
@@ -69,14 +72,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     minHeight: touchTarget - 8,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
+    paddingLeft: spacing.xs + 2,
+    paddingRight: spacing.sm + 4,
     borderRadius: radius.full,
-    backgroundColor: colors.primaryContainer,
   },
-  chipText: { fontSize: fontSize.small, color: colors.navy, fontWeight: '700' },
-  remove: { fontSize: fontSize.subtitle, color: colors.navy, paddingHorizontal: spacing.xs },
+  chipText: { fontSize: fontSize.small, color: colors.ink, fontWeight: '700' },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   flex: { flex: 1 },
-  addBtn: { marginTop: 22, minWidth: 88 },
+  addBtn: { marginTop: 26, minWidth: 96 },
 });

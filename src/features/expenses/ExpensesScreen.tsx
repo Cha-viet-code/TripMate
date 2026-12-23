@@ -1,18 +1,22 @@
 import React from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../components/EmptyState';
 import { images } from '../../assets/images';
 import { Fab } from '../../components/Fab';
+import { Icon } from '../../components/Icon';
+import { useBottomInset } from '../../components/useBottomInset';
 import { LoadingView } from '../../components/LoadingView';
+import { PressableScale } from '../../components/PressableScale';
 import { StatusBanner } from '../../components/StatusBanner';
 import { SyncBadge } from '../../components/SyncBadge';
 import { weekdayShort } from '../../lib/dates';
 import { formatDate, formatVnd } from '../../lib/format';
 import { CATEGORY_LABELS } from '../../lib/validation';
 import type { TripTabScreenProps } from '../../navigation/types';
-import type { Expense, ExpenseCategory } from '../../types/domain';
-import { colors, fontSize, radius, shadow, spacing } from '../../theme';
+import type { Expense } from '../../types/domain';
+import { colors, eyebrow, fontSize, radius, shadow, spacing } from '../../theme';
 import { BudgetSummary } from './BudgetSummary';
+import { CATEGORY_STYLE } from './categoryStyle';
 import { CategoryChart } from './CategoryChart';
 import { Button } from '../../components/Button';
 import { useTripDetail } from '../trips/TripDetailContext';
@@ -20,6 +24,7 @@ import { OFFLINE_NOTICE } from '../trips/offline';
 
 /** M08 · Chi phí: ngân sách, tổng chi, số dư (hoặc số tiền vượt), danh sách khoản chi. */
 export function ExpensesScreen({ navigation }: TripTabScreenProps<'Expenses'>) {
+  const bottom = useBottomInset();
   const { trip, expenses, expensesError, fromCache } = useTripDetail();
 
   if (!expenses) {
@@ -44,17 +49,18 @@ export function ExpensesScreen({ navigation }: TripTabScreenProps<'Expenses'>) {
           <View style={styles.header}>
             {fromCache ? <StatusBanner kind="warning" message={OFFLINE_NOTICE} /> : null}
             <BudgetSummary budgetVnd={trip.budgetVnd} expenses={expenses} />
-            <View style={styles.gap} />
-            <CategoryChart expenses={expenses} />
             {expenses.length > 0 ? (
               <View style={styles.split}>
                 <Button
                   label={trip.members.length >= 2 ? `Chia tiền nhóm (${trip.members.length} người)` : 'Chia tiền nhóm'}
+                  icon="users"
                   variant="secondary"
                   onPress={() => navigation.navigate('Settlement', { tripId: trip.id })}
                 />
               </View>
             ) : null}
+            <View style={styles.gap} />
+            <CategoryChart expenses={expenses} />
             {expenses.length > 0 ? <Text style={styles.section}>Các khoản chi</Text> : null}
           </View>
         }
@@ -80,7 +86,7 @@ export function ExpensesScreen({ navigation }: TripTabScreenProps<'Expenses'>) {
             onAction={() => open()}
           />
         }
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: 96 + bottom }]}
       />
       {expenses.length > 0 ? <Fab label="Thêm khoản chi" onPress={() => open()} /> : null}
     </View>
@@ -112,23 +118,16 @@ function buildRows(expenses: Expense[]): Row[] {
   return rows;
 }
 
-const CATEGORY_GLYPH: Record<ExpenseCategory, string> = {
-  an_uong: '🍜',
-  di_chuyen: '🚕',
-  luu_tru: '🏨',
-  tham_quan: '📸',
-  khac: '•',
-};
-
 function ExpenseRow({ expense, onPress }: { expense: Expense; onPress: () => void }) {
+  const { icon, hue } = CATEGORY_STYLE[expense.category];
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`Sửa khoản chi ${expense.title}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={styles.icon}>
-        <Text style={styles.iconText}>{CATEGORY_GLYPH[expense.category]}</Text>
+      style={styles.row}>
+      <View style={[styles.icon, { backgroundColor: hue.solid }]}>
+        <Icon name={icon} size={22} color={hue.onSolid} />
       </View>
       <View style={styles.rowMain}>
         <Text style={styles.title} numberOfLines={1}>{expense.title}</Text>
@@ -141,27 +140,20 @@ function ExpenseRow({ expense, onPress }: { expense: Expense; onPress: () => voi
         <Text style={styles.amount}>{formatVnd(expense.amountVnd)}</Text>
         {expense.pending ? <SyncBadge /> : null}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   pad: { padding: spacing.md },
-  list: { flexGrow: 1, padding: spacing.md, paddingBottom: 112 },
+  list: { flexGrow: 1, padding: spacing.md },
   header: { marginBottom: spacing.sm },
   gap: { height: spacing.md },
   split: { marginTop: spacing.md },
-  section: {
-    fontSize: fontSize.small,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginTop: spacing.lg,
-  },
+  section: { ...eyebrow, marginTop: spacing.lg },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm, marginBottom: spacing.sm },
-  dayLabel: { fontSize: fontSize.small, fontWeight: '700', color: colors.primary },
+  dayLabel: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
   dayTotal: { fontSize: fontSize.small, color: colors.textMuted, fontWeight: '600' },
   row: {
     flexDirection: 'row',
@@ -174,19 +166,16 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     ...shadow.card,
   },
-  pressed: { opacity: 0.88 },
   icon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconText: { fontSize: 18, color: colors.primary },
   rowMain: { flex: 1, gap: 2 },
   rowEnd: { alignItems: 'flex-end', gap: spacing.xs },
   title: { fontSize: fontSize.body, color: colors.text, fontWeight: '600' },
   meta: { fontSize: fontSize.caption, color: colors.textMuted },
-  amount: { fontSize: fontSize.body, color: colors.navy, fontWeight: '800' },
+  amount: { fontSize: fontSize.body, color: colors.ink, fontWeight: '800' },
 });

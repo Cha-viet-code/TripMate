@@ -31,7 +31,10 @@ export function activityStartMs(date: string, time: string): number | null {
   return Date.UTC(y, m - 1, d, h, mi) - VN_OFFSET_MS;
 }
 
-export const reminderPrefix = (tripId: string) => `act-${tripId}-`;
+/** Tiền tố id của mọi thông báo nhắc lịch, chung cho tất cả chuyến. */
+export const REMINDER_ID_PREFIX = 'act-';
+
+export const reminderPrefix = (tripId: string) => `${REMINDER_ID_PREFIX}${tripId}-`;
 
 /** Danh sách thông báo cần hẹn: hoạt động chưa xong và thời điểm nhắc còn ở tương lai. */
 export function planReminders(

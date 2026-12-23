@@ -20,6 +20,16 @@ export const POPULAR_DESTINATIONS = [
   'Ninh Bình',
 ] as const;
 
+/** Thẻ "Gợi ý điểm đến" ở đầu danh sách chuyến. */
+export const FEATURED_DESTINATIONS = [
+  { name: 'Đà Nẵng', blurb: 'Biển Mỹ Khê, cầu Rồng' },
+  { name: 'Đà Lạt', blurb: 'Đồi thông, se lạnh' },
+  { name: 'Hà Nội', blurb: 'Phố cổ, món ngon' },
+  { name: 'Phú Quốc', blurb: 'Đảo ngọc, hoàng hôn' },
+  { name: 'Sa Pa', blurb: 'Ruộng bậc thang' },
+  { name: 'Huế', blurb: 'Cố đô bên sông Hương' },
+] as const satisfies ReadonlyArray<{ name: (typeof POPULAR_DESTINATIONS)[number]; blurb: string }>;
+
 /** Số ngày thường gặp để tính nhanh ngày kết thúc từ ngày bắt đầu. */
 export const TRIP_LENGTHS = [1, 2, 3, 4, 5, 7] as const;
 

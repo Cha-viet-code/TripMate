@@ -76,4 +76,11 @@ describe('Hiển thị', () => {
     expect(t).toEqual(expect.arrayContaining(['Vượt ngân sách', '400.000 ₫']));
     expect(t).not.toContain('Còn lại');
   });
+
+  it('M08: chưa đặt ngân sách thì không báo vượt', () => {
+    const t = texts(renderExpenses(0));
+    expect(t).toEqual(expect.arrayContaining(['Đã chi', '1.400.000 ₫']));
+    expect(t).not.toContain('Vượt ngân sách');
+    expect(t).not.toContain('Còn lại');
+  });
 });

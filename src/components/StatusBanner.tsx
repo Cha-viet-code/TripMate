@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing, touchTarget } from '../theme';
+import { colors, fontSize, hues, radius, spacing, touchTarget } from '../theme';
 
 type Kind = 'info' | 'error' | 'warning';
 
@@ -11,17 +11,17 @@ interface Props {
   onAction?: () => void;
 }
 
-const STYLE: Record<Kind, { bg: string; fg: string; bar: string; glyph: string }> = {
-  info: { bg: colors.primarySoft, fg: colors.primary, bar: colors.accent, glyph: 'i' },
-  warning: { bg: colors.warningSurface, fg: colors.warning, bar: colors.warning, glyph: '!' },
-  error: { bg: colors.dangerSurface, fg: colors.danger, bar: colors.danger, glyph: '!' },
+const STYLE: Record<Kind, { bg: string; fg: string; glyph: string }> = {
+  info: { bg: hues.sky.soft, fg: hues.sky.ink, glyph: 'i' },
+  warning: { bg: colors.warningSurface, fg: colors.warning, glyph: '!' },
+  error: { bg: colors.dangerSurface, fg: colors.danger, glyph: '!' },
 };
 
 /** Khung trạng thái chung: lỗi phía trên nút, đang xem bản cục bộ, ... */
 export function StatusBanner({ kind = 'info', message, actionLabel, onAction }: Props) {
   const s = STYLE[kind];
   return (
-    <View style={[styles.box, { backgroundColor: s.bg, borderLeftColor: s.bar }]} accessibilityRole="alert">
+    <View style={[styles.box, { backgroundColor: s.bg }]} accessibilityRole="alert">
       <View style={[styles.dot, { backgroundColor: s.fg }]}>
         <Text style={styles.dotText}>{s.glyph}</Text>
       </View>
@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
     borderRadius: radius.md,
-    borderLeftWidth: 4,
     padding: spacing.md,
     marginBottom: spacing.md,
   },

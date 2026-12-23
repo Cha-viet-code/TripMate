@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { CheckMark } from '../../components/CheckMark';
 import { ChipGroup } from '../../components/ChipGroup';
+import { Icon } from '../../components/Icon';
+import { useBottomInset } from '../../components/useBottomInset';
 import { LoadingView } from '../../components/LoadingView';
 import { ProgressBar } from '../../components/ProgressBar';
 import { StatusBanner } from '../../components/StatusBanner';
@@ -12,18 +15,28 @@ import { enumerateDates } from '../../lib/dates';
 import { missingSuggestions, PACKING_GROUP_LABELS, suggestPacking, tripKind } from '../../lib/packing';
 import type { TripTabScreenProps } from '../../navigation/types';
 import { PACKING_GROUPS, type PackingGroup, type PackingItem } from '../../types/domain';
-import { colors, fontSize, radius, shadow, spacing, touchTarget } from '../../theme';
+import { colors, fontSize, hues, radius, shadow, spacing, touchTarget, type HueColors } from '../../theme';
 import { useUid } from '../auth/AuthContext';
 import { usePacking } from '../trips/hooks';
 import { useTripDetail } from '../trips/TripDetailContext';
 import { addPackingItem, addPackingItems, deletePackingItem, setPacked } from './packingRepository';
 
 const GROUP_OPTIONS = PACKING_GROUPS.map(g => ({ value: g, label: PACKING_GROUP_LABELS[g] }));
+/** Tông màu của từng nhóm đồ. */
+const GROUP_HUE: Record<PackingGroup, HueColors> = {
+  giay_to: hues.coral,
+  quan_ao: hues.violet,
+  ve_sinh: hues.sky,
+  dien_tu: hues.mango,
+  suc_khoe: hues.leaf,
+  khac: hues.pink,
+};
 const KIND_LABEL = { bien: 'chuyến biển', nui: 'vùng núi, trời lạnh', thanh_pho: 'thành phố' } as const;
 
 /** Checklist đồ cần mang: gợi ý sẵn theo điểm đến và số ngày, tích khi đã xếp vào vali. */
 export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
   const uid = useUid();
+  const bottom = useBottomInset();
   const { trip } = useTripDetail();
   const packing = usePacking(uid, trip.id);
   const [title, setTitle] = useState('');
@@ -79,17 +92,17 @@ export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
       sections={sections}
       keyExtractor={i => i.id}
       stickySectionHeadersEnabled={false}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: spacing.xl + bottom }]}
       ListHeaderComponent={
         <View style={styles.header}>
           {items.length > 0 ? (
-            <Card title="Đã xếp vào vali" aside={`${packed}/${items.length}`}>
-              <ProgressBar percent={(packed / items.length) * 100} color={packed === items.length ? colors.success : colors.accent} />
+            <Card icon="suitcase" hue="leaf" title="Đã xếp vào vali" aside={`${packed}/${items.length}`}>
+              <ProgressBar percent={(packed / items.length) * 100} color={packed === items.length ? colors.success : colors.accent} trackColor={hues.leaf.soft} />
               {packed === items.length ? <Text style={styles.done}>Đã đủ đồ, sẵn sàng lên đường!</Text> : null}
             </Card>
           ) : null}
           {missing.length > 0 ? (
-            <Card title="Gợi ý cho chuyến này">
+            <Card icon="sparkle" hue="mango" title="Gợi ý cho chuyến này">
               <Text style={styles.muted}>
                 {trip.destination} được xếp vào nhóm {KIND_LABEL[tripKind(trip.destination)]}, {days} ngày. Có {missing.length} món
                 bạn chưa có trong danh sách.
@@ -97,7 +110,7 @@ export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
               <Button label={`Thêm ${missing.length} món gợi ý`} onPress={addSuggestions} loading={busy} />
             </Card>
           ) : null}
-          <Card title="Thêm món khác">
+          <Card icon="plus" hue="violet" title="Thêm món khác">
             <ChipGroup accessibilityLabel="Nhóm đồ" options={GROUP_OPTIONS} selected={group} onSelect={setGroup} />
             <TextField
               label="Tên món"
@@ -114,7 +127,7 @@ export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
         </View>
       }
       renderSectionHeader={({ section }) => (
-        <Text style={styles.section}>
+        <Text style={[styles.section, { color: GROUP_HUE[section.group].ink, backgroundColor: GROUP_HUE[section.group].soft }]}>
           {PACKING_GROUP_LABELS[section.group]} · {section.data.filter(i => i.isPacked).length}/{section.data.length}
         </Text>
       )}
@@ -138,16 +151,19 @@ function PackingRow({ item, onToggle, onDelete }: { item: PackingItem; onToggle:
         accessibilityLabel={item.title}
         onPress={onToggle}
         style={styles.rowMain}>
-        <View style={[styles.box, item.isPacked && styles.boxOn]}>
-          {item.isPacked ? <Text style={styles.tick}>✓</Text> : null}
-        </View>
+        <CheckMark
+          checked={item.isPacked}
+          color={GROUP_HUE[item.group].solid}
+          onColor={GROUP_HUE[item.group].onSolid}
+          radius={radius.sm}
+        />
         <Text style={[styles.title, item.isPacked && styles.titleDone]} numberOfLines={2}>
           {item.title}
         </Text>
         {item.pending ? <SyncBadge /> : null}
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Xóa ${item.title}`} onPress={onDelete} style={styles.del}>
-        <Text style={styles.delText}>×</Text>
+        <Icon name="close" size={18} color={colors.textMuted} />
       </Pressable>
     </View>
   );
@@ -155,14 +171,18 @@ function PackingRow({ item, onToggle, onDelete }: { item: PackingItem; onToggle:
 
 const styles = StyleSheet.create({
   pad: { padding: spacing.md },
-  list: { padding: spacing.md, paddingBottom: spacing.xl },
+  list: { padding: spacing.md },
   header: { gap: spacing.md, marginBottom: spacing.sm },
   muted: { fontSize: fontSize.small, color: colors.textMuted, lineHeight: 20 },
   done: { fontSize: fontSize.small, color: colors.success, fontWeight: '700' },
   section: {
     fontSize: fontSize.small,
     fontWeight: '700',
-    color: colors.primary,
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.full,
+    overflow: 'hidden',
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
@@ -175,19 +195,7 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56, paddingLeft: spacing.md },
-  box: {
-    width: 26,
-    height: 26,
-    borderRadius: radius.sm,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  boxOn: { backgroundColor: colors.primary },
-  tick: { color: colors.onPrimary, fontWeight: '800' },
   title: { flex: 1, fontSize: fontSize.body, color: colors.text },
   titleDone: { color: colors.textMuted, textDecorationLine: 'line-through' },
   del: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  delText: { fontSize: fontSize.title, color: colors.textMuted },
 });

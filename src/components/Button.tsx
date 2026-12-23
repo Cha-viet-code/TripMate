@@ -1,6 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, radius, size, spacing } from '../theme';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import type { IconName } from '../assets/images';
+import { colors, fontSize, gradient, radius, size, spacing } from '../theme';
+import { Icon } from './Icon';
+import { PressableScale } from './PressableScale';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'text';
 
@@ -8,6 +11,7 @@ interface Props {
   label: string;
   onPress: () => void;
   variant?: Variant;
+  icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   /** Chia đều bề ngang khi đặt nhiều nút trên một hàng. */
@@ -22,46 +26,49 @@ const LABEL_COLOR: Record<Variant, string> = {
   text: colors.primary,
 };
 
-export function Button({ label, onPress, variant = 'primary', disabled, loading, flex, testID }: Props) {
+export function Button({ label, onPress, variant = 'primary', icon, disabled, loading, flex, testID }: Props) {
   const isDisabled = disabled || loading;
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         styles[variant],
         flex && styles.flex,
-        pressed && styles.pressed,
         isDisabled && styles.disabled,
       ]}>
       {loading ? (
         <ActivityIndicator color={LABEL_COLOR[variant]} />
       ) : (
-        <Text style={[styles.label, { color: LABEL_COLOR[variant] }]}>{label}</Text>
+        <>
+          {icon ? <Icon name={icon} color={LABEL_COLOR[variant]} /> : null}
+          <Text style={[styles.label, { color: LABEL_COLOR[variant] }]}>{label}</Text>
+        </>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
     minHeight: size.input,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primaryContainer },
+  primary: gradient('sunset'),
+  secondary: { backgroundColor: colors.primaryTint },
   danger: { backgroundColor: colors.dangerSurface },
   text: { backgroundColor: 'transparent', minHeight: 48 },
   flex: { flex: 1 },
-  pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
-  label: { fontSize: fontSize.body, fontWeight: '700' },
+  label: { fontSize: fontSize.body, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
 });

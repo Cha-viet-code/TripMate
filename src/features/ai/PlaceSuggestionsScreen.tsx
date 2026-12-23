@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   slot: {
     fontSize: fontSize.caption,
     fontWeight: '700',
-    color: colors.navy,
+    color: colors.ink,
     backgroundColor: colors.primaryContainer,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,

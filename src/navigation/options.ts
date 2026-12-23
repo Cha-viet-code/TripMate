@@ -1,10 +1,11 @@
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 
 export const stackScreenOptions: NativeStackNavigationOptions = {
-  headerStyle: { backgroundColor: colors.navy },
-  headerTintColor: colors.onPrimary,
-  headerTitleStyle: { fontWeight: '700' },
+  headerStyle: { backgroundColor: colors.background },
+  headerTintColor: colors.ink,
+  headerTitleStyle: { fontWeight: '700', fontSize: fontSize.subtitle, color: colors.ink },
   headerShadowVisible: false,
+  statusBarStyle: 'dark',
   contentStyle: { backgroundColor: colors.background },
 };

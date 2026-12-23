@@ -28,10 +28,10 @@ export type BudgetLevel = 'none' | 'ok' | 'near' | 'over';
 /** Ngưỡng cảnh báo "sắp vượt ngân sách". */
 export const NEAR_BUDGET_RATIO = 0.8;
 
-/** none: chưa đặt ngân sách; near: đã chi từ 80%; over: vượt. */
+/** none: chưa đặt ngân sách (bằng 0) nên không có gì để vượt; near: đã chi từ 80%; over: vượt. */
 export function budgetLevel(budgetVnd: number, spentVnd: number): BudgetLevel {
   if (budgetVnd <= 0) {
-    return spentVnd > 0 ? 'over' : 'none';
+    return 'none';
   }
   if (spentVnd > budgetVnd) {
     return 'over';
