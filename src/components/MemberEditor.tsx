@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import { TextField } from './TextField';
 import { MAX_MEMBER_NAME, MAX_MEMBERS, normalizeMembers } from '../lib/validation';
 import { colors, fontSize, radius, spacing, touchTarget } from '../theme';
@@ -34,7 +35,7 @@ export function MemberEditor({ members, onChange, error }: Props) {
               onPress={() => onChange(members.filter(x => x !== m))}
               style={styles.chip}>
               <Text style={styles.chipText}>{m}</Text>
-              <Text style={styles.remove}>×</Text>
+              <Icon name="close" size={16} color={colors.navy} />
             </Pressable>
           ))}
         </View>
@@ -70,13 +71,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     minHeight: touchTarget - 8,
     paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
+    paddingRight: spacing.sm + 4,
     borderRadius: radius.full,
     backgroundColor: colors.primaryContainer,
   },
   chipText: { fontSize: fontSize.small, color: colors.navy, fontWeight: '700' },
-  remove: { fontSize: fontSize.subtitle, color: colors.navy, paddingHorizontal: spacing.xs },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   flex: { flex: 1 },
-  addBtn: { marginTop: 22, minWidth: 88 },
+  addBtn: { marginTop: 26, minWidth: 96 },
 });

@@ -58,7 +58,7 @@ export function ReminderCard({ tripId, activities }: Props) {
   };
 
   return (
-    <Card title="Nhắc lịch" aside={lead !== null && lead !== undefined ? `${count} thông báo đã hẹn` : undefined}>
+    <Card icon="bell" title="Nhắc lịch" aside={lead !== null && lead !== undefined ? `${count} thông báo đã hẹn` : undefined}>
       <Text style={styles.muted}>Điện thoại sẽ báo trước mỗi hoạt động chưa xong trong lịch trình.</Text>
       <ChipGroup accessibilityLabel="Nhắc trước" options={REMINDER_OPTIONS} selected={lead === undefined ? '' : valueOf(lead)} onSelect={choose} />
       {denied ? (

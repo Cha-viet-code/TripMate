@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Icon } from './Icon';
 import { colors, fontSize, radius, size, spacing, touchTarget } from '../theme';
 
 interface Props {
@@ -34,7 +35,7 @@ export function Stepper({ label, value, onChange, min = 1, max = 99, unit, error
           disabled={value <= min}
           onPress={dec}
           style={({ pressed }) => [styles.btn, pressed && styles.pressed, value <= min && styles.disabled]}>
-          <Text style={styles.btnText}>−</Text>
+          <Icon name="minus" />
         </Pressable>
         <Text style={styles.value}>
           {value}
@@ -46,7 +47,7 @@ export function Stepper({ label, value, onChange, min = 1, max = 99, unit, error
           disabled={value >= max}
           onPress={inc}
           style={({ pressed }) => [styles.btn, pressed && styles.pressed, value >= max && styles.disabled]}>
-          <Text style={styles.btnText}>+</Text>
+          <Icon name="plus" />
         </Pressable>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -63,7 +64,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     backgroundColor: colors.background,
     paddingHorizontal: spacing.xs,
   },
@@ -78,7 +79,6 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.primaryContainer },
   disabled: { opacity: 0.4 },
-  btnText: { fontSize: fontSize.title, color: colors.primary, fontWeight: '700' },
   value: { flex: 1, textAlign: 'center', fontSize: fontSize.subtitle, fontWeight: '700', color: colors.text },
   unit: { fontSize: fontSize.small, fontWeight: '400', color: colors.textMuted },
   error: { color: colors.danger, fontSize: fontSize.caption, marginTop: spacing.xs },

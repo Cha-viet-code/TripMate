@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
+import { useBottomInset } from '../../components/useBottomInset';
 import { StatusBanner } from '../../components/StatusBanner';
 import { formatVnd } from '../../lib/format';
 import { settle } from '../../lib/split';
@@ -16,6 +17,7 @@ import { useExpenses, useTrip } from '../trips/hooks';
 export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlement'>) {
   const { tripId } = route.params;
   const uid = useUid();
+  const bottom = useBottomInset();
   const trip = useTrip(uid, tripId);
   const expenses = useExpenses(uid, tripId);
 
@@ -34,7 +36,7 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
   if (members.length < 2) {
     return (
       <EmptyState
-        glyph="👥"
+        icon="users"
         title="Chưa có nhóm để chia tiền"
         message="Thêm ít nhất 2 thành viên trong phần Sửa chuyến, rồi ghi ai đã trả cho từng khoản chi."
         actionLabel="Thêm thành viên"
@@ -52,7 +54,7 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
   ].join('\n');
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottom }]}>
       {s.unassignedCount > 0 ? (
         <StatusBanner
           kind="warning"
@@ -60,7 +62,7 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
         />
       ) : null}
 
-      <Card title="Cần chuyển tiền">
+      <Card icon="wallet" title="Cần chuyển tiền">
         {s.transfers.length === 0 ? (
           <Text style={styles.muted}>Mọi người đã cân bằng, không ai nợ ai.</Text>
         ) : (
@@ -75,7 +77,7 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
         )}
       </Card>
 
-      <Card title="Từng thành viên">
+      <Card icon="users" title="Từng thành viên">
         <View style={styles.headRow}>
           <Text style={[styles.cell, styles.headText, styles.nameCell]}>Tên</Text>
           <Text style={[styles.cell, styles.headText]}>Đã trả</Text>
@@ -101,7 +103,7 @@ export function SettlementScreen({ navigation, route }: TripScreenProps<'Settlem
 
 const styles = StyleSheet.create({
   pad: { padding: spacing.md },
-  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
+  content: { padding: spacing.md, gap: spacing.md },
   muted: { fontSize: fontSize.body, color: colors.textMuted },
   transfer: {
     flexDirection: 'row',

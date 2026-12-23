@@ -12,16 +12,19 @@ import { stackScreenOptions } from './options';
 
 const Stack = createNativeStackNavigator<TripStackParamList>();
 
+/** Màn có ảnh bìa tràn lên thanh trạng thái, tự vẽ phần đầu trang. */
+const coverScreen = { headerShown: false, statusBarStyle: 'light' } as const;
+
 export function TripStack() {
   return (
     <Stack.Navigator screenOptions={stackScreenOptions}>
-      <Stack.Screen name="TripList" component={TripListScreen} options={{ title: 'Chuyến đi của tôi' }} />
+      <Stack.Screen name="TripList" component={TripListScreen} options={{ title: 'Chuyến đi của tôi', ...coverScreen }} />
       <Stack.Screen
         name="TripForm"
         component={TripFormScreen}
         options={({ route }) => ({ title: route.params?.tripId ? 'Sửa chuyến' : 'Tạo chuyến' })}
       />
-      <Stack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: 'Chi tiết chuyến' }} />
+      <Stack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: 'Chi tiết chuyến', ...coverScreen }} />
       <Stack.Screen
         name="ActivityForm"
         component={ActivityFormScreen}

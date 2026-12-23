@@ -20,11 +20,25 @@ interface Props {
 export function BudgetSummary({ budgetVnd, expenses }: Props) {
   const spent = totalSpent(expenses);
   const left = balance(budgetVnd, expenses);
-  const over = left < 0;
-  const near = budgetLevel(budgetVnd, spent) === 'near';
-  const percent = budgetVnd > 0 ? Math.round((spent / budgetVnd) * 100) : spent > 0 ? 100 : 0;
+  const level = budgetLevel(budgetVnd, spent);
+  if (level === 'none') {
+    return (
+      <Card icon="wallet" title="Chi phí chuyến">
+        <View accessibilityLiveRegion="polite">
+          <Text style={styles.bigLabel}>Đã chi</Text>
+          <Text style={styles.bigValue} numberOfLines={1} adjustsFontSizeToFit>
+            {formatVnd(spent)}
+          </Text>
+        </View>
+        <Text style={styles.noBudget}>Chưa đặt ngân sách. Thêm trong phần Sửa chuyến để theo dõi số tiền còn lại.</Text>
+      </Card>
+    );
+  }
+  const over = level === 'over';
+  const near = level === 'near';
+  const percent = Math.round((spent / budgetVnd) * 100);
   return (
-    <Card title="Ngân sách chuyến" aside={`Đã chi ${percent}%`}>
+    <Card icon="wallet" title="Ngân sách chuyến" aside={`Đã chi ${percent}%`}>
       <View accessibilityLiveRegion="polite">
         <Text style={[styles.bigLabel, over && styles.danger]}>{over ? 'Vượt ngân sách' : 'Còn lại'}</Text>
         <Text style={[styles.bigValue, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
@@ -63,6 +77,7 @@ function Cell({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   bigLabel: { fontSize: fontSize.small, color: colors.textMuted, fontWeight: '600' },
   bigValue: { fontSize: fontSize.display, fontWeight: '800', color: colors.primary, marginTop: 2 },
+  noBudget: { fontSize: fontSize.small, color: colors.textMuted, lineHeight: 20 },
   danger: { color: colors.danger },
   grid: { flexDirection: 'row', marginTop: spacing.xs },
   divider: { width: 1, backgroundColor: colors.border, marginHorizontal: spacing.md },

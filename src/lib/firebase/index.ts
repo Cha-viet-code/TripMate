@@ -5,6 +5,8 @@ import {
   doc,
   getFirestore,
 } from '@react-native-firebase/firestore';
+// Khởi tạo App Check trước khi dùng các dịch vụ Firebase khác.
+import './appCheck';
 import { firebaseEnv } from './config';
 
 export const auth = getAuth();

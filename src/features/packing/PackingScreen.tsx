@@ -3,6 +3,8 @@ import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ChipGroup } from '../../components/ChipGroup';
+import { Icon } from '../../components/Icon';
+import { useBottomInset } from '../../components/useBottomInset';
 import { LoadingView } from '../../components/LoadingView';
 import { ProgressBar } from '../../components/ProgressBar';
 import { StatusBanner } from '../../components/StatusBanner';
@@ -24,6 +26,7 @@ const KIND_LABEL = { bien: 'chuyến biển', nui: 'vùng núi, trời lạnh', 
 /** Checklist đồ cần mang: gợi ý sẵn theo điểm đến và số ngày, tích khi đã xếp vào vali. */
 export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
   const uid = useUid();
+  const bottom = useBottomInset();
   const { trip } = useTripDetail();
   const packing = usePacking(uid, trip.id);
   const [title, setTitle] = useState('');
@@ -79,17 +82,17 @@ export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
       sections={sections}
       keyExtractor={i => i.id}
       stickySectionHeadersEnabled={false}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: spacing.xl + bottom }]}
       ListHeaderComponent={
         <View style={styles.header}>
           {items.length > 0 ? (
-            <Card title="Đã xếp vào vali" aside={`${packed}/${items.length}`}>
+            <Card icon="suitcase" title="Đã xếp vào vali" aside={`${packed}/${items.length}`}>
               <ProgressBar percent={(packed / items.length) * 100} color={packed === items.length ? colors.success : colors.accent} />
               {packed === items.length ? <Text style={styles.done}>Đã đủ đồ, sẵn sàng lên đường!</Text> : null}
             </Card>
           ) : null}
           {missing.length > 0 ? (
-            <Card title="Gợi ý cho chuyến này">
+            <Card icon="sparkle" title="Gợi ý cho chuyến này">
               <Text style={styles.muted}>
                 {trip.destination} được xếp vào nhóm {KIND_LABEL[tripKind(trip.destination)]}, {days} ngày. Có {missing.length} món
                 bạn chưa có trong danh sách.
@@ -97,7 +100,7 @@ export function PackingScreen(_props: TripTabScreenProps<'Packing'>) {
               <Button label={`Thêm ${missing.length} món gợi ý`} onPress={addSuggestions} loading={busy} />
             </Card>
           ) : null}
-          <Card title="Thêm món khác">
+          <Card icon="plus" title="Thêm món khác">
             <ChipGroup accessibilityLabel="Nhóm đồ" options={GROUP_OPTIONS} selected={group} onSelect={setGroup} />
             <TextField
               label="Tên món"
@@ -139,7 +142,7 @@ function PackingRow({ item, onToggle, onDelete }: { item: PackingItem; onToggle:
         onPress={onToggle}
         style={styles.rowMain}>
         <View style={[styles.box, item.isPacked && styles.boxOn]}>
-          {item.isPacked ? <Text style={styles.tick}>✓</Text> : null}
+          {item.isPacked ? <Icon name="check" size={16} color={colors.onPrimary} /> : null}
         </View>
         <Text style={[styles.title, item.isPacked && styles.titleDone]} numberOfLines={2}>
           {item.title}
@@ -147,7 +150,7 @@ function PackingRow({ item, onToggle, onDelete }: { item: PackingItem; onToggle:
         {item.pending ? <SyncBadge /> : null}
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Xóa ${item.title}`} onPress={onDelete} style={styles.del}>
-        <Text style={styles.delText}>×</Text>
+        <Icon name="close" size={18} color={colors.textMuted} />
       </Pressable>
     </View>
   );
@@ -155,7 +158,7 @@ function PackingRow({ item, onToggle, onDelete }: { item: PackingItem; onToggle:
 
 const styles = StyleSheet.create({
   pad: { padding: spacing.md },
-  list: { padding: spacing.md, paddingBottom: spacing.xl },
+  list: { padding: spacing.md },
   header: { gap: spacing.md, marginBottom: spacing.sm },
   muted: { fontSize: fontSize.small, color: colors.textMuted, lineHeight: 20 },
   done: { fontSize: fontSize.small, color: colors.success, fontWeight: '700' },
@@ -185,9 +188,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxOn: { backgroundColor: colors.primary },
-  tick: { color: colors.onPrimary, fontWeight: '800' },
   title: { flex: 1, fontSize: fontSize.body, color: colors.text },
   titleDone: { color: colors.textMuted, textDecorationLine: 'line-through' },
   del: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  delText: { fontSize: fontSize.title, color: colors.textMuted },
 });

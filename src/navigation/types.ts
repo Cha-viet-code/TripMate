@@ -16,7 +16,8 @@ export type TripTabParamList = {
 
 export type TripStackParamList = {
   TripList: undefined; // M03
-  TripForm: { tripId?: string }; // M04 (tạo/sửa)
+  /** M04 (tạo/sửa). `destination` điền sẵn khi chọn từ thẻ gợi ý điểm đến. */
+  TripForm: { tripId?: string; destination?: string };
   /**
    * Chứa ba tab. `screen`/`params` chỉ dùng khi quay về một tab cụ thể
    * (ví dụ M07 lưu xong → M06 tại ngày đã chọn).

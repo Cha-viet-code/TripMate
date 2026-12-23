@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { cancelAllReminders } from '../reminders/reminderService';
 import { listenSession, type SessionUser } from './authRepository';
 
 interface AuthState {
@@ -17,6 +18,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = listenSession(u => {
       setUser(u);
       setInitializing(false);
+      if (!u) {
+        // Hết phiên: máy không được tiếp tục nhắc lịch của tài khoản cũ.
+        cancelAllReminders().catch(() => {});
+      }
     });
     return unsubscribe;
   }, []);

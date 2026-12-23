@@ -52,7 +52,12 @@ export function TripFormScreen({ navigation, route }: TripScreenProps<'TripForm'
 
   // Giữ id tạo mới khi gửi lại sau lỗi để không tạo bản ghi trùng.
   const createId = useRef<string | null>(null);
-  const [values, setValues] = useState<TripFormValues>(EMPTY);
+  const [values, setValues] = useState<TripFormValues>(() => {
+    const destination = route.params?.destination;
+    return destination
+      ? { ...EMPTY, destination, title: `${destination} ${todayInVietnam().slice(0, 4)}` }
+      : EMPTY;
+  });
   const [initialized, setInitialized] = useState(!isEdit);
   const [errors, setErrors] = useState<FieldErrors<keyof TripFormValues>>({});
   const [formError, setFormError] = useState<string | null>(null);
